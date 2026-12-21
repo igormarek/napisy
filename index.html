@@ -43,7 +43,7 @@ textarea{resize:none}
 #empty svg{width:40px;height:40px;color:var(--acc)}
 #strip{grid-area:strip;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--bar);border-top:1px solid var(--line);scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
-.th{flex:none;width:46px;aspect-ratio:var(--ar,4/5);border-radius:5px;overflow:hidden;position:relative;border:2px solid transparent;background:#000;opacity:.6}
+.th{flex:none;width:62px;aspect-ratio:var(--ar,4/5);border-radius:5px;overflow:hidden;position:relative;border:2px solid transparent;background:#000;opacity:.6}
 .th.sel{border-color:var(--acc);opacity:1}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .th .x{position:absolute;left:2px;top:2px;min-width:24px;height:24px;line-height:24px;text-align:center;font-size:14px;box-shadow:0 0 0 1.5px var(--acc);font-weight:700;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:0 5px}.th .x.arm{background:#e5483b;font-size:10px}
@@ -169,6 +169,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 .chip{background:var(--bg);border:1px solid var(--line);color:var(--ink,#eee);border-radius:999px;padding:6px 12px;font-size:12px}
 .txg{margin-bottom:6px}.txg .seg{margin:-2px 0 10px;font-size:12px}
 .seg.ovl{flex-wrap:wrap;display:flex}.seg.ovl span{opacity:.6;margin-left:2px}
+#ask{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}#ask.on{display:flex}#ask .box{background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(300px,100%);text-align:center}#ask p{margin:0 0 14px;font-size:16px;font-weight:600}#ask .row{display:flex;gap:8px}#ask .btn{flex:1}#askYes{background:#e5483b;color:#fff}
 #galWrap{position:fixed;inset:0;z-index:60;background:rgba(5,12,11,.96);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);gap:10px}#galWrap.on{display:flex}#galWrap p{margin:0;color:var(--mute);font-size:13px;text-align:center}#gal{flex:1;overflow-y:auto;display:grid;gap:10px}#gal img{width:100%;border-radius:8px;display:block;-webkit-touch-callout:default}
 .txg .seg{display:flex;flex-wrap:wrap}
 .fmtb{border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;color:var(--ink,#eee);background:transparent;min-width:44px}
@@ -205,7 +206,6 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
           <div class="row"><button class="btn" id="dupBtn">Duplikuj</button><button class="btn" id="allBtn">Tak samo na wszystkich slajdach</button></div>
           <div class="row"><button class="btn" id="autoBtn">Wróć na miejsce ze stylu</button><button class="btn" id="unsel">Odznacz</button></div>
         </div>
-        <p class="hint">Każdy napis to osobna warstwa. Przeciągnij go palcem po zdjęciu, a dwoma palcami zmieniaj rozmiar. Stuknij zaznaczony napis, żeby go edytować. Słowo w *gwiazdkach* dostaje kolor wyróżnienia (zakładka Kolor).</p>
         <details style="margin-top:8px"><summary class="hint" style="cursor:pointer;min-height:32px">Wklej tekst całej karuzeli naraz</summary>
           <p class="hint">Slajdy oddziel pustą linią. Pierwsza linia to duży napis, reszta to opis.</p>
           <textarea id="bulk" rows="6" placeholder="symbol zadaje pytanie&#10;znak czytasz od razu&#10;&#10;odrodzenie&#10;co wraca, a co się zmienia"></textarea>
@@ -218,11 +218,10 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
         <details class="more"><summary>Więcej stylów (<span id="moreN"></span>)</summary><div class="hs" id="morePresets"></div></details>
         <div class="ph" style="margin-top:14px"><h2>Nagłówki filmowe</h2></div>
         <div class="hs" id="filmPresets"></div>
-        <p class="hint">Inspirowane klimatem filmów, na darmowych krojach. Do kinowego wyglądu włącz w Układzie pasy kinowe.</p>
         <div class="ph" style="margin-top:14px"><h2>Moje style</h2></div>
         <div class="hs" id="mine"></div>
         <div class="save"><input type="text" id="pname" placeholder="nazwa stylu" aria-label="Nazwa nowego stylu"><button id="psave">Zapisz obecny</button></div>
-        <p class="hint" id="pinfo">Ustaw wszystko po swojemu i zapisz. Styl wróci jednym dotknięciem.</p>
+        <p class="hint" id="pinfo"></p>
       </section>
       <section class="pane" data-p="kroj">
         <div class="seg" id="fseg"><button data-t="font" class="on">Duży napis</button><button data-t="font2">Opis</button></div>
@@ -236,7 +235,6 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
       <section class="pane" data-p="faktury">
         <div class="ph"><h2>Stare zdjęcie</h2><button class="chip" id="tSeed">Losuj efekt</button></div>
         <div id="tex"></div>
-        <p class="hint">Nic tu nie włącza się samo. Przesuń suwak albo wybierz wariant. „Losuj efekt” za każdym razem układa plamy, kurz i zagięcia od nowa.</p>
       </section>
       <section class="pane" data-p="dymki">
         <div class="seg" id="bst"><button data-v="jasny">jasny</button><button data-v="ciemny">ciemny</button><button data-v="retro">retro</button><button data-v="mono">czarno-biały</button></div>
@@ -249,7 +247,6 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
         <span class="lbl">Miejsce rozmowy na slajdzie</span>
         <div class="seg" id="bpos"><button data-v="tc">góra</button><button data-v="c">środek</button><button data-v="bc">dół</button></div>
         <div class="sl"><span>Wielkość dymków</span><button data-r="bsz" aria-label="Przywróć wielkość dymków"></button><input type="range" id="r_bsz" data-k="bsz" min="2.4" max="6" step="0.1" aria-label="Wielkość dymków"></div>
-        <p class="hint">Dymki są osobne dla każdego slajdu, a ich wygląd jest wspólny dla całej karuzeli.</p>
       </section>
       <section class="pane" data-p="uklad">
         <span class="lbl">Miejsce napisów na wszystkich slajdach (cofa ręczne przesunięcia)</span>
@@ -273,11 +270,10 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
         <div class="sl"><span>Najwięcej słów naraz</span><button id="rmaxV" aria-label="Słów naraz"></button><input type="range" id="rmax" min="1" max="6" step="1" aria-label="Najwięcej słów naraz"></div>
         <div class="row"><button class="btn acc" id="rexp" disabled>Nagraj wideo z napisami</button><button class="btn" id="rsrt" disabled>Zapisz SRT</button></div>
         <button class="btn acc" id="rsave" style="display:none;width:100%;margin-top:8px">Zapisz wideo</button>
-        <p class="hint">Krój, kolory, podświetlenie i obrys bierzesz z zakładek Style, Krój, Kolor i Efekty. Kolor wyróżnienia podświetla aktualne słowo. Stuknięcie w podgląd zatrzymuje albo wznawia odtwarzanie. <button class="chip" id="rback">Pokaż rolkę</button></p>
+        <p class="hint"><button class="chip" id="rback">Pokaż rolkę</button></p>
       </section>
       <section class="pane" data-p="kadr">
         <div class="seg" id="fmt"><button data-v="1350">4:5 post</button><button data-v="1920">9:16 stories</button><button data-v="1920w">stories, kadr kinowy</button></div>
-        <p class="hint" style="margin-top:0">Na tej zakładce przesuwasz zdjęcie palcem po podglądzie.</p>
         <div id="crop"></div>
         <div class="row" style="margin-top:6px"><button class="btn" id="left">◀ przesuń</button><button class="btn" id="right">przesuń ▶</button><button class="btn" id="del">Usuń slajd</button></div>
       </section>
@@ -294,6 +290,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
   <button class="btn" id="shClose">Anuluj</button>
   <div id="msg" role="status"></div>
 </div></div>
+<div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
 <div id="out"><p>Przytrzymaj obrazek, żeby go zapisać.</p><img id="outImg" alt="Gotowy slajd"><button class="btn" id="outClose">Zamknij</button></div>
 <div id="ed" role="dialog" aria-label="Edycja napisu">
@@ -814,10 +811,13 @@ function refresh(pushHist){
   if (pushHist) histSoon();
 }
 $('strip').addEventListener('click', e => { if (e.target.closest('#addMore')) { $('file').click(); return; }
-  const x = e.target.closest('.x'); if (x) { if (x.classList.contains('arm')) $('del').click(); else { x.classList.add('arm'); x.textContent = 'Usuń?'; setTimeout(() => { if (x.isConnected) { x.classList.remove('arm'); x.textContent = '✕'; } }, 2500); } return; } const t = e.target.closest('.th'); if (t) { cur = +t.dataset.i; sel = null; refresh(); } });
+  if (e.target.closest('.x')) { $('ask').classList.add('on'); return; } const t = e.target.closest('.th'); if (t) { cur = +t.dataset.i; sel = null; refresh(); } });
 const go = d => { if (!slides.length) return; cur = (cur + d + slides.length) % slides.length; sel = null; refresh(); };
 function move(d){ const j = cur + d; if (j < 0 || j >= slides.length) return; [slides[cur], slides[j]] = [slides[j], slides[cur]]; cur = j; refresh(true); }
 $('left').onclick = () => move(-1); $('right').onclick = () => move(1);
+$('askNo').onclick = () => $('ask').classList.remove('on');
+$('ask').addEventListener('click', e => { if (e.target.id === 'ask') $('ask').classList.remove('on'); });
+$('askYes').onclick = () => { $('ask').classList.remove('on'); $('del').click(); };
 $('del').onclick = () => { const s = slides.splice(cur,1)[0]; if (s) URL.revokeObjectURL(s.url); cur = Math.max(0, Math.min(cur, slides.length-1)); sel = null; refresh(true); };
 $('zoom').addEventListener('input', e => { if (slides[cur]) { slides[cur].zoom = +e.target.value; syncUI(); render(); histSoon(); } });
 document.querySelector('[data-z]').onclick = () => { if (slides[cur]) { Object.assign(slides[cur], {zoom:1, ox:0, oy:0}); syncUI(); render(); histSoon(); } };
@@ -872,7 +872,7 @@ $('allBtn').onclick = () => { const s = slides[cur], L = getL(sel); if (!s || !L
 function bubL(create){ const s = slides[cur]; if (!s) return null; let L = s.layers.find(x => x.t === 'bub'); if (!L && create) { L = {id:rid(), t:'bub', items:[], time:'', bpos:'c', auto:true, x:.5, y:.5, k:1}; s.layers.push(L); } return L; }
 function renderBubs(){
   const s = slides[cur], L = bubL(false), list = L ? L.items : [];
-  $('bubs').innerHTML = list.map((b,i) => `<div class="bub"><button class="side${b.out?' out':''}" data-side="${i}">${b.out ? 'ode mnie' : 'od kogoś'}</button><textarea rows="1" data-bt="${i}" aria-label="Treść wiadomości ${i+1}">${esc(b.text)}</textarea><button class="x" data-bx="${i}" aria-label="Usuń wiadomość ${i+1}">×</button></div>`).join('') || '<p class="hint" style="margin:0 0 10px">Dodaj pierwszą wiadomość przyciskiem poniżej.</p>';
+  $('bubs').innerHTML = list.map((b,i) => `<div class="bub"><button class="side${b.out?' out':''}" data-side="${i}">${b.out ? 'ode mnie' : 'od kogoś'}</button><textarea rows="1" data-bt="${i}" aria-label="Treść wiadomości ${i+1}">${esc(b.text)}</textarea><button class="x" data-bx="${i}" aria-label="Usuń wiadomość ${i+1}">×</button></div>`).join('') ;
   $('bubs').querySelectorAll('textarea').forEach(fitTA);
   $('btime').value = L ? L.time || '' : '';
   ['addIn','addOut','btime'].forEach(k => $(k).disabled = !s);
@@ -1279,7 +1279,7 @@ $('mine').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ===
       if (local.length && !q.metadata?.fromCache) { local.filter(l => !mine.some(m => m.id === l.id)).forEach(l => store.set(l).catch(() => {})); local.length = 0; try { localStorage.removeItem('retroNapisyMoje'); } catch (e) {} }
       renderMine();
     }, () => {});
-    $('pinfo').textContent = 'Style zapisują się na Twoim koncie, więc są też na innych urządzeniach.';
+    
   } catch (e) {}
 })();
 
@@ -1398,7 +1398,7 @@ function drawReel(ctx, W, H, t){
 /* lista słów do poprawiania */
 function renderWords(){
   const el = $('rwords');
-  el.innerHTML = reel.words.length ? phrases().map(p => `<div class="rph">${p.map(w => `<input class="rw" data-wi="${reel.words.indexOf(w)}" value="${esc(w.w)}" size="${Math.max(2, w.w.length)}" aria-label="Słowo ${fmtT(w.s)}">`).join('')}</div>`).join('') : '<p class="hint" style="margin:0">Tu pojawią się rozpoznane słowa. Stuknij słowo, żeby je poprawić. Puste słowo zniknie.</p>';
+  el.innerHTML = reel.words.length ? phrases().map(p => `<div class="rph">${p.map(w => `<input class="rw" data-wi="${reel.words.indexOf(w)}" value="${esc(w.w)}" size="${Math.max(2, w.w.length)}" aria-label="Słowo ${fmtT(w.s)}">`).join('')}</div>`).join('') : '';
   reelSync();
 }
 $('rwords').addEventListener('input', e => { const i = e.target.dataset.wi; if (i === undefined) return; reel.words[+i].w = e.target.value; e.target.size = Math.max(2, e.target.value.length); render(); });
