@@ -1430,17 +1430,41 @@ $('rsrt').onclick = () => saveOrShare(new Blob([toSrt()], {type: 'text/plain'}),
 
 /* rozpoznawanie mowy: Whisper w przeglądarce */
 let asr = null;
+async function to16k(data, rate){
+  const len = Math.max(1, Math.ceil(data.length / rate * 16000)), off = new OfflineAudioContext(1, len, 16000), b = off.createBuffer(1, data.length, rate);
+  b.getChannelData(0).set(data); const src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
 async function audio16k(file){
   const buf = await file.arrayBuffer(), AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
-  const dec = await new Promise((res, rej) => { const p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
-  ac.close && ac.close();
-  const len = Math.ceil(dec.duration * 16000), off = new OfflineAudioContext(1, len, 16000), src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
-  return (await off.startRendering()).getChannelData(0);
+  try {
+    const dec = await new Promise((res, rej) => { const p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+    const len = Math.ceil(dec.duration * 16000), off = new OfflineAudioContext(1, len, 16000), src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
+    return (await off.startRendering()).getChannelData(0);
+  } finally { ac.close && ac.close(); }
+}
+/* awaryjnie (iPhone, pliki MOV): nagrywa dźwięk, odtwarzając film w czasie rzeczywistym */
+function reelAC(){ const AC = window.AudioContext || window.webkitAudioContext; reel.ac = reel.ac || new AC(); if (!reel.srcNode) { reel.srcNode = reel.ac.createMediaElementSource(reel.video); reel.dest = reel.ac.createMediaStreamDestination(); reel.srcNode.connect(reel.dest); reel.srcNode.connect(reel.ac.destination); } return reel.ac; }
+async function audioLive(){
+  const v = reel.video, ac = reelAC(); await ac.resume();
+  const sp = ac.createScriptProcessor(4096, 1, 1), mute = ac.createGain(), parts = []; mute.gain.value = 0;
+  sp.onaudioprocess = e => { if (!v.paused) parts.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  reel.srcNode.connect(sp); sp.connect(mute); mute.connect(ac.destination);
+  v.pause(); v.currentTime = 0; v.muted = false;
+  await new Promise((res, rej) => { v.onended = res; const tick = () => { if (v.ended) return; rmsg(`Słucham filmu… ${Math.round(v.currentTime / v.duration * 100)}% (trwa tyle, co film)`); setTimeout(tick, 500); }; v.play().then(tick, rej); });
+  v.onended = null; reel.srcNode.disconnect(sp); sp.disconnect(); mute.disconnect();
+  const n = parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  if (!n) throw new Error('brak dźwięku');
+  return to16k(all, ac.sampleRate);
 }
 $('rasr').onclick = async () => {
   if (!reel.file || reel.busy) return; reel.busy = true; reelSync();
+  let stage = 'dźwięk';
+  try { reelAC().resume(); const v = reel.video; v.muted = true; v.play().then(() => { v.pause(); v.muted = false; }, () => {}); } catch (e) {}
   try {
-    rmsg('Wyciągam dźwięk z wideo…'); const audio = await audio16k(reel.file);
+    rmsg('Wyciągam dźwięk z wideo…'); let audio;
+    try { audio = await audio16k(reel.file); } catch (e) { console.warn(e); audio = await audioLive(); }
+    stage = 'model';
     if (!asr) {
       rmsg('Pobieram model rozpoznawania mowy (za pierwszym razem ok. 150 MB)…');
       const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1');
@@ -1449,6 +1473,7 @@ $('rasr').onclick = async () => {
       try { asr = await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', opts); }
       catch (e) { opts.device = 'wasm'; opts.dtype = 'q8'; asr = await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', opts); }
     }
+    stage = 'rozpoznawanie';
     rmsg('Rozpoznaję mowę… to może chwilę potrwać, nie zamykaj aplikacji.');
     const out = await asr(audio, {language: 'polish', task: 'transcribe', return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5});
     const ws = (out.chunks || []).map(c => ({w: (c.text || '').trim(), s: c.timestamp[0] ?? 0, e: c.timestamp[1] ?? (c.timestamp[0] + .3)})).filter(w => w.w);
@@ -1456,7 +1481,7 @@ $('rasr').onclick = async () => {
     else { reel.words = ws; renderWords(); rmsg(`Gotowe: ${ws.length} słów. Popraw te, które się nie zgadzają.`); }
   } catch (e) {
     console.error(e);
-    rmsg(location.hostname.endsWith('github.io') ? 'Rozpoznawanie się nie udało (' + (e?.message || 'błąd') + '). Możesz wczytać plik SRT.' : 'Rozpoznawanie mowy działa w aplikacji Napisy na telefonie (igormarek.github.io/napisy). Tutaj możesz wczytać plik SRT.');
+    rmsg(location.hostname.endsWith('github.io') ? 'Rozpoznawanie się nie udało, etap: ' + stage + ' (' + (e?.name || '') + ': ' + (e?.message || e || 'błąd') + '). Możesz wczytać plik SRT.' : 'Rozpoznawanie mowy działa w aplikacji Napisy na telefonie (igormarek.github.io/napisy). Tutaj możesz wczytać plik SRT.');
   }
   reel.busy = false; reelSync(); render();
 };
@@ -1484,7 +1509,6 @@ $('rexp').onclick = async () => {
 };
 $('rsave').onclick = () => { if (reel.blob) saveOrShare(reel.blob, 'rolka_z_napisami.' + reel.ext, reel.blob.type); };
 reelSync(); renderWords();
-
 setTab('tekst'); renderMine(); refresh(); histSoon(); histBtns(); restoreWork();
 Promise.all(Object.keys(FONTS).map(k => document.fonts.load(fontStr(k, 40)).catch(() => {}))).then(() => { render(); thumbsSoon(); });
 document.fonts.ready.then(() => { render(); thumbsSoon(); });
