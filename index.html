@@ -687,6 +687,75 @@ $('tSeed').onclick = () => { let s; do { s = (Math.random() * 2e9) | 0; } while 
 $('tside')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.tSide = b.dataset.v; if (!(S.tTear > 0)) S.tTear = .5; changed(true); });
 $('stampTxt').addEventListener('input', e => { S.stampTxt = e.target.value; changed(); });
 
+/* ---------- Polskie znaki: dorysowuje brakujące litery do fontu, lokalnie na telefonie ----------
+   Tworzy mały font-uzupełnienie tylko z brakującymi literami (litera bazowa + znak diakrytyczny
+   wzięty z samego fontu: kropka, przecinek, akcent ´, myślnik). Oryginalny plik fontu się nie zmienia. */
+const PL_MAP = {
+  0x105: ['a', 'og'], 0x104: ['A', 'og'], 0x119: ['e', 'og'], 0x118: ['E', 'og'],
+  0x107: ['c', 'ac'], 0x106: ['C', 'ac'], 0x144: ['n', 'ac'], 0x143: ['N', 'ac'], 0xF3: ['o', 'ac'], 0xD3: ['O', 'ac'],
+  0x15B: ['s', 'ac'], 0x15A: ['S', 'ac'], 0x17A: ['z', 'ac'], 0x179: ['Z', 'ac'],
+  0x17C: ['z', 'dot'], 0x17B: ['Z', 'dot'], 0x142: ['l', 'st'], 0x141: ['L', 'st']
+};
+function plSupplement(ot, buf){
+  const font = ot.parse(buf), upm = font.unitsPerEm;
+  const gl = ch => { const i = font.charToGlyphIndex(ch); return i > 0 ? font.glyphs.get(i) : null; };
+  const missing = Object.keys(PL_MAP).map(Number).filter(cp => !(font.charToGlyphIndex(String.fromCodePoint(cp)) > 0));
+  if (!missing.length) return null;
+  /* polecenia ścieżki -> kontury */
+  const contours = cmds => { const out = []; let cur = null; for (const c of cmds) { if (c.type === 'M') { cur = {s: [c.x, c.y], seg: []}; out.push(cur); } else if (c.type === 'Z') { cur = null; } else if (cur) cur.seg.push(c); } return out; };
+  const area = ct => { let a = 0, p = ct.s; for (const s of ct.seg) { a += p[0] * s.y - s.x * p[1]; p = [s.x, s.y]; } a += p[0] * ct.s[1] - ct.s[0] * p[1]; return a / 2; };
+  const reverse = ct => { const pts = [ct.s, ...ct.seg.map(s => [s.x, s.y])], seg = []; for (let i = ct.seg.length - 1; i >= 0; i--) { const s = ct.seg[i], to = pts[i]; if (s.type === 'L') seg.push({type: 'L', x: to[0], y: to[1]}); else if (s.type === 'Q') seg.push({type: 'Q', x1: s.x1, y1: s.y1, x: to[0], y: to[1]}); else if (s.type === 'C') seg.push({type: 'C', x1: s.x2, y1: s.y2, x2: s.x1, y2: s.y1, x: to[0], y: to[1]}); } return {s: pts[pts.length - 1], seg}; };
+  const tf = (ct, m) => { const T = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; const s = T(...ct.s); return {s, seg: ct.seg.map(c => { const o = {type: c.type}; [o.x, o.y] = T(c.x, c.y); if (c.x1 != null) [o.x1, o.y1] = T(c.x1, c.y1); if (c.x2 != null) [o.x2, o.y2] = T(c.x2, c.y2); return o; })}; };
+  const toPath = cts => { const p = new ot.Path(); for (const ct of cts) { p.moveTo(...ct.s); for (const c of ct.seg) { if (c.type === 'L') p.lineTo(c.x, c.y); else if (c.type === 'Q') p.quadraticCurveTo(c.x1, c.y1, c.x, c.y); else p.curveTo(c.x1, c.y1, c.x2, c.y2, c.x, c.y); } p.close(); } return p; };
+  const bbox = cts => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const add = (x, y) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }; cts.forEach(ct => { add(...ct.s); ct.seg.forEach(c => { add(c.x, c.y); if (c.x1 != null) add(c.x1, c.y1); if (c.x2 != null) add(c.x2, c.y2); }); }); return {x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2}; };
+  const cts = g => g ? contours(g.path.commands) : [];
+  const orient = c => { let big = null, ba = 0; c.forEach(ct => { const a = Math.abs(area(ct)); if (a > ba) { ba = a; big = ct; } }); return big ? Math.sign(area(big)) || 1 : 1; };
+  const fix = (pieces, sgn) => pieces.map(ct => Math.sign(area(ct)) === sgn ? ct : reverse(ct));
+  const poly = pts => ({s: pts[0], seg: pts.slice(1).map(p => ({type: 'L', x: p[0], y: p[1]}))});
+  /* miary z samego fontu */
+  const hy = cts(gl('-')), hb = hy.length ? bbox(hy) : null;
+  const stroke = hb && hb.h > 0 && hb.h < upm * .3 ? hb.h : upm * .08;
+  const xb = gl('x') ? bbox(cts(gl('x'))) : null, xh = xb && xb.h > 0 ? xb.y1 : upm * .5;
+  const gap = upm * .06;
+  const dotC = cts(gl('.')), dotB = dotC.length ? bbox(dotC) : null;
+  const comC = cts(gl(',')), comB = comC.length ? bbox(comC) : null;
+  const acG = gl('\u00B4') || gl('\u02CA'), acC = cts(acG), acB = acC.length ? bbox(acC) : null;
+  const glyphs = [new ot.Glyph({name: '.notdef', unicode: 0, advanceWidth: Math.round(upm / 2), path: new ot.Path()})];
+  const added = [];
+  for (const cp of missing) {
+    const [bch, kind] = PL_MAP[cp], base = gl(bch); if (!base) continue;
+    const bc = cts(base); if (!bc.length) continue;
+    const b = bbox(bc), sgn = orient(bc), upper = bch === bch.toUpperCase();
+    let piece = [];
+    if (kind === 'dot') {
+      if (dotB && dotB.h > 0 && dotB.h < upm * .4) piece = dotC.map(ct => tf(ct, [1, 0, 0, 1, b.cx - dotB.cx, b.y1 + gap - dotB.y0]));
+      else { const r = stroke * .7, x = b.cx, y = b.y1 + gap + r; piece = [poly([[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]])]; }
+    } else if (kind === 'ac') {
+      const cx = b.cx + (upper ? 0 : b.w * .06), y0 = b.y1 + gap;
+      if (acB && acB.h > upm * .05 && acB.h < upm * .5) { const k = Math.min(1, (upm * .2) / acB.h); piece = acC.map(ct => tf(ct, [k, 0, 0, k, cx - acB.cx * k, y0 - acB.y0 * k])); }
+      else { const L = upm * (upper ? .17 : .2), t = stroke * .85, dx = L * .45, x = cx - dx / 2; piece = [poly([[x, y0], [x + t, y0], [x + t + dx, y0 + L], [x + dx, y0 + L]])]; }
+    } else if (kind === 'og') {
+      if (comB && comB.h > 0 && comB.h < upm * .5) { const k = Math.min(1.1, (upm * .2) / comB.h); /* lustrzany przecinek */
+        const m = [-k, 0, 0, k, 0, 0], mc = comC.map(ct => reverse(tf(ct, m))), mb = bbox(mc);
+        const ax = b.x1 - (upper ? b.w * .12 : b.w * .18) - mb.x1 + mb.w * .35, ay = b.y0 + stroke * .6 - mb.y1;
+        piece = mc.map(ct => tf(ct, [1, 0, 0, 1, ax, ay])); }
+      else { const t = stroke * .8, x = b.x1 - b.w * .25, y = b.y0; piece = [poly([[x, y + t * .5], [x + t, y + t * .5], [x + t * 1.6, y - upm * .18], [x + t * .6, y - upm * .18]])]; }
+    } else if (kind === 'st') {
+      const stick = b.w < stroke * 2.4, stemW = stick ? b.w : Math.min(stroke * 1.3, b.w * .35);
+      const sx = stick ? b.cx : b.x0 + stemW / 2, y = b.y0 + (upper || !stick ? b.h * .45 : Math.min(xh * .62, b.h * .5));
+      let L = Math.max(stemW * 2.8, upm * .24); if (!stick) L = Math.min(L, b.w * .9);
+      const t = stroke * .9, sl = L * .3;
+      piece = [poly([[sx - L / 2, y - sl / 2 - t / 2], [sx + L / 2, y + sl / 2 - t / 2], [sx + L / 2, y + sl / 2 + t / 2], [sx - L / 2, y - sl / 2 + t / 2]])];
+    }
+    piece = fix(piece, sgn);
+    glyphs.push(new ot.Glyph({name: 'uni' + cp.toString(16).toUpperCase().padStart(4, '0'), unicode: cp, advanceWidth: base.advanceWidth, path: toPath([...bc, ...piece])}));
+    added.push(cp);
+  }
+  if (!added.length) return null;
+  const sup = new ot.Font({familyName: 'PL', styleName: 'Regular', unitsPerEm: upm, ascender: font.ascender, descender: font.descender, glyphs});
+  return {buf: sup.toArrayBuffer(), range: added.map(cp => 'U+' + cp.toString(16).toUpperCase()).join(',')};
+}
+
 /* fonts */
 const groups = [...new Set(Object.values(FONTS).map(v => v.g))];
 function styleFontBtns(sel){ document.querySelectorAll(sel).forEach(b => { const f = FONTS[b.dataset.f]; if (!f) return; b.style.fontFamily = f.f; b.style.fontWeight = f.w; b.style.fontStyle = f.i ? 'italic' : 'normal'; }); }
@@ -712,9 +781,19 @@ function hasPL(fam){
   const c = document.createElement('canvas').getContext('2d'), w = f => { c.font = `60px "${fam}", ${f}`; return c.measureText('ąęśżźćńłó').width; };
   return Math.abs(w('monospace') - w('serif')) < .5;
 }
+let otP = null;
+function loadOT(){ if (window.opentype) return Promise.resolve(window.opentype); if (!otP) otP = new Promise((res, rej) => { const add = (src, next) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(window.opentype); s.onerror = next; document.head.appendChild(s); }; add('opentype.min.js', () => add('https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js', () => { otP = null; rej(new Error('opentype')); })); }); return otP; }
 async function regOwnFont(rec){
   const fam = 'U ' + rec.k; const ff = new FontFace(fam, rec.buf); await ff.load(); document.fonts.add(ff);
-  FONTS[rec.k] = {g: 'Moje fonty', n: rec.n, f: `"${fam}", "Helvetica Neue", sans-serif`, w: 400, u: 1, pl: hasPL(fam)};
+  let pl = hasPL(fam), dirty = false;
+  if (!pl) {
+    try {
+      if (rec.sup === undefined) { const s = plSupplement(await loadOT(), rec.buf); rec.sup = s ? s.buf : null; rec.range = s ? s.range : ''; dirty = true; }
+      if (rec.sup) { const f2 = new FontFace(fam, rec.sup, {unicodeRange: rec.range}); await f2.load(); document.fonts.add(f2); pl = hasPL(fam); }
+    } catch (e) { console.warn('PL', e); }
+  }
+  FONTS[rec.k] = {g: 'Moje fonty', n: rec.n, f: `"${fam}", "Helvetica Neue", sans-serif`, w: 400, u: 1, pl};
+  return dirty;
 }
 async function addOwnFonts(files){
   let ok = 0, bad = [];
@@ -737,7 +816,7 @@ async function delOwnFont(k){
 }
 function toastF(t){ const el = $('fMsg'); if (!el) return; el.textContent = t; el.style.display = 'block'; clearTimeout(toastF.t); toastF.t = setTimeout(() => el.style.display = 'none', 5000); }
 $('fFile').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addOwnFonts(fs); });
-fdbDo('readonly', st => st.getAll()).then(async recs => { if (!recs || !recs.length) return; for (const r of recs) { try { await regOwnFont(r); } catch (e) {} } renderFonts(); syncUI(); render(); thumbsSoon(); }).catch(() => {});
+fdbDo('readonly', st => st.getAll()).then(async recs => { if (!recs || !recs.length) return; for (const r of recs) { try { if (await regOwnFont(r)) fdbDo('readwrite', st => st.put(r, r.k)).catch(() => {}); } catch (e) {} } renderFonts(); syncUI(); render(); thumbsSoon(); }).catch(() => {});
 
 /* colors */
 const COLORS = ['#ff8a2a','#ffd23f','#f6e27a','#f2d65a','#ffffff','#f4e6cc','#5fe3d0','#8dffb5','#ff4d4d','#e8a0ff','#9aa3ab','#000000','#1a0d05'];
