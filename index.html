@@ -1389,7 +1389,8 @@ function drawBubbles(c, L, M, W, top, st){
     if (kan) { const X = tail === 'r' ? x + it.w : x, Y = y + it.h, d = tail === 'r' ? 1 : -1;
       c.beginPath(); c.moveTo(X - d*r*1.05, Y); c.lineTo(X + d*r*.42, Y + r*.42); c.lineTo(X, Y - r*.95); c.closePath();
       c.fillStyle = bg; c.fill(); c.lineJoin = 'miter'; c.lineWidth = P.line ? fs*.09 : fs*.05; c.strokeStyle = P.line || 'rgba(0,0,0,.28)'; c.stroke();
-      c.beginPath(); c.moveTo(X - d*r*1.55, Y - r*.12); c.lineTo(X - d*r*.12, Y - r*1.4); c.lineWidth = P.line ? fs*.07 : fs*.04; c.stroke(); }
+      const Ax = X - d*r*1.05, Tx = X + d*r*.42, Ty = Y + r*.42, k = .45; /* cienka kreska przecinająca sam trójkącik */
+      c.beginPath(); c.moveTo(Ax + (Tx - Ax)*k, Y + (Ty - Y)*k); c.lineTo(X + (Tx - X)*k, (Y - r*.95) + (Ty - (Y - r*.95))*k); c.lineWidth = P.line ? fs*.035 : fs*.025; c.stroke(); }
     c.fillStyle = out ? P.outFg : P.inFg; c.textAlign = 'left';
     it.lines.forEach((l,j) => c.fillText(l, x + px, y + py + j*lh + fs*.06));
     y += it.h;
