@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Napisy">
 <meta name="theme-color" content="#0e1f1e">
 <title>Retro napisy na karuzele</title>
@@ -1335,6 +1335,16 @@ function bubMeasure(c, L, W, st){
   const metaH = L.time && L.time.trim() ? fs * 1.9 : 0;
   return {fs, lh, px, py, items, metaH, maxW: items.reduce((a,it) => Math.max(a, it.w), 0), h: metaH + items.reduce((a,it) => a + it.h + it.gapA, 0)};
 }
+function bubPath(c, x, y, w, h, r, tail){
+  /* jeden kontur: zaokrąglony prostokąt + ogonek, bez nakładania się ścieżek (brak dziur i przecięć obrysu) */
+  const X = x + w, Y = y + h;
+  c.beginPath(); c.moveTo(x + r, y); c.lineTo(X - r, y); c.arcTo(X, y, X, y + r, r);
+  if (tail === 'r') { c.lineTo(X, Y - r * .8); c.quadraticCurveTo(X, Y - r * .25, X + r * .35, Y + r * .05); c.quadraticCurveTo(X + r * .05, Y, X - r * .9, Y); }
+  else { c.lineTo(X, Y - r); c.arcTo(X, Y, X - r, Y, r); }
+  if (tail === 'l') { c.lineTo(x + r * .9, Y); c.quadraticCurveTo(x - r * .05, Y, x - r * .35, Y + r * .05); c.quadraticCurveTo(x, Y - r * .25, x, Y - r * .8); }
+  else { c.lineTo(x + r, Y); c.arcTo(x, Y, x, Y - r, r); }
+  c.lineTo(x, y + r); c.arcTo(x, y, x + r, y, r); c.closePath();
+}
 function drawBubbles(c, L, M, W, top, st){
   if (!M.items.length && !M.metaH) return;
   const P = BST[st.bst] || BST.jasny, {fs, lh, px, py} = M, r = fs * .95, m = W * .06, off = (L.x - .5) * W;
@@ -1346,10 +1356,8 @@ function drawBubbles(c, L, M, W, top, st){
     y += it.gapA; const out = it.b.out, bc = st.bcol || 'strony', sp = st.bspr ?? 1, A = Math.max(M.maxW || 0, (W - 2*m) * sp), x = (bc === 'lewo' ? m : bc === 'prawo' ? W - m - it.w : bc === 'srodek' ? (W - it.w)/2 : out ? (W + A)/2 - it.w : (W - A)/2) + off;
     let bg = out ? P.outBg : P.inBg;
     if (Array.isArray(bg)) { const gr = c.createLinearGradient(0, y, 0, y + it.h); gr.addColorStop(0, bg[0]); gr.addColorStop(1, bg[1]); bg = gr; }
-    c.beginPath(); c.roundRect(x, y, it.w, it.h, r);
-    if (it.last && bc !== 'srodek') { const tr = (bc === 'strony' && out) || bc === 'prawo', ty = y + it.h, tx = tr ? x + it.w : x, d = tr ? 1 : -1;
-      if (d < 0) { c.moveTo(tx - d*r*.9, ty); c.quadraticCurveTo(tx + d*r*.05, ty, tx + d*r*.35, ty + r*.05); c.quadraticCurveTo(tx - d*r*.05, ty - r*.25, tx - d*r*.05, ty - r*.8); c.lineTo(tx - d*r*.9, ty); }
-      else { c.moveTo(tx - d*r*.9, ty); c.lineTo(tx - d*r*.05, ty - r*.8); c.quadraticCurveTo(tx - d*r*.05, ty - r*.25, tx + d*r*.35, ty + r*.05); c.quadraticCurveTo(tx + d*r*.05, ty, tx - d*r*.9, ty); } }
+    const tail = it.last && bc !== 'srodek' ? (((bc === 'strony' && out) || bc === 'prawo') ? 'r' : 'l') : null;
+    bubPath(c, x, y, it.w, it.h, r, tail);
     c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = fs*.5; c.shadowOffsetY = fs*.12; c.fillStyle = bg; c.fill(); c.shadowColor = 'transparent'; c.shadowOffsetY = 0;
     if (P.line) { c.lineWidth = fs*.09; c.strokeStyle = P.line; c.stroke(); }
     c.fillStyle = out ? P.outFg : P.inFg; c.textAlign = 'left';
