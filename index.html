@@ -312,8 +312,6 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
           <div class="seg" id="bst"><button data-v="jasny">jasny</button><button data-v="ciemny">ciemny</button><button data-v="retro">retro</button><button data-v="mono">czarno-biały</button></div>
           <span class="lbl">Układ</span>
           <div class="seg" id="bcol"><button data-v="strony">dwie strony</button><button data-v="lewo">po lewej</button><button data-v="prawo">po prawej</button><button data-v="srodek">na środku</button></div>
-          <span class="lbl">Ogonek</span>
-          <div class="seg" id="btl"><button data-v="gladki">gładki</button><button data-v="kanciasty">kanciasty, retro</button></div>
         </div>
         <div class="sub" data-s="kolory">
           <div class="seg" id="bcseg"><button data-t="inBg">Od kogoś</button><button data-t="inFg">jego tekst</button><button data-t="outBg">Ode mnie</button><button data-t="outFg">mój tekst</button><button data-t="line">Obrys</button></div>
@@ -951,7 +949,6 @@ function syncUI(){
   $('zoom').value = s ? s.zoom : 1; document.querySelector('[data-z]').textContent = s ? Math.round(s.zoom*100) + '%' : '100%';
   document.querySelectorAll('#bst button').forEach(b => b.classList.toggle('on', b.dataset.v === S.bst && !S.bcus));
   document.querySelectorAll('#rsw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === String(S.c3 || '').toLowerCase()));
-  document.querySelectorAll('#btl button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.btail || 'gladki')));
   if (typeof bcT !== 'undefined' && document.getElementById('bsw').firstChild) { document.querySelectorAll('#bcseg button').forEach(b => b.classList.toggle('on', b.dataset.t === bcT)); const cv0 = bcCur().toLowerCase(); document.querySelectorAll('#bsw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === cv0)); $('bsw').querySelector('.nol').style.display = bcT === 'line' ? '' : 'none'; if (/^#[0-9a-f]{6}$/i.test(cv0)) $('bpick').value = cv0; }
   document.querySelectorAll('#bcol button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.bcol || 'strony')));
 }
@@ -1123,7 +1120,6 @@ $('bubs').addEventListener('click', e => { const L = bubL(false); if (!L) return
 $('btime').addEventListener('input', e => { const L = bubL(true); if (L) { L.time = e.target.value; bubChanged(); } });
 $('bcol').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bcol = b.dataset.v; changed(true); } });
 $('bst').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bst = b.dataset.v; S.bcus = null; changed(true); } });
-$('btl').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.btail = b.dataset.v; changed(true); } });
 var bcT = 'inBg';
 const RCOLS = ['#ff8a2a','#ffd23f','#5fe3d0','#ffffff','#e5483b','#e8a0ff'];
 $('rsw').innerHTML = RCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor aktualnego słowa ${c}"></button>`).join('');
@@ -1382,7 +1378,7 @@ function drawBubbles(c, L, M, W, top, st){
     y += it.gapA; const out = it.b.out, bc = st.bcol || 'strony', sp = st.bspr ?? 1, A = Math.max(M.maxW || 0, (W - 2*m) * sp), x = (bc === 'lewo' ? m : bc === 'prawo' ? W - m - it.w : bc === 'srodek' ? (W - it.w)/2 : out ? (W + A)/2 - it.w : (W - A)/2) + off;
     let bg = out ? P.outBg : P.inBg;
     if (Array.isArray(bg)) { const gr = c.createLinearGradient(0, y, 0, y + it.h); gr.addColorStop(0, bg[0]); gr.addColorStop(1, bg[1]); bg = gr; }
-    const tail = it.last && bc !== 'srodek' ? (((bc === 'strony' && out) || bc === 'prawo') ? 'r' : 'l') : null, kan = st.btail === 'kanciasty' && tail;
+    const tail = it.last && bc !== 'srodek' ? (((bc === 'strony' && out) || bc === 'prawo') ? 'r' : 'l') : null, kan = false;
     if (kan) { c.beginPath(); c.roundRect(x, y, it.w, it.h, tail === 'r' ? [r, r, r*.18, r] : [r, r, r, r*.18]); } else bubPath(c, x, y, it.w, it.h, r, tail);
     c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = fs*.5; c.shadowOffsetY = fs*.12; c.fillStyle = bg; c.fill(); c.shadowColor = 'transparent'; c.shadowOffsetY = 0;
     if (P.line) { c.lineWidth = fs*.09; c.strokeStyle = P.line; c.stroke(); }
