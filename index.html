@@ -208,6 +208,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 .fonts button{min-height:0;height:48px;font-size:17px}
 .seg.tvw{flex-wrap:nowrap}.seg.tvw button{padding:9px 9px}
 .fonts button{white-space:nowrap;text-overflow:ellipsis;font-size:15px!important}
+#bsw{gap:8px}#bsw button,#bsw label{width:34px;height:34px}#bsw .nol{width:auto;border-radius:17px;padding:0 10px;font-size:12px;background:var(--bg);color:var(--mute)}
 .card{width:92px}.card canvas{width:92px;height:115px}
 #strip{grid-area:auto;background:transparent;border:0;padding:2px 0}
 #strip .th{width:78px}#strip .add{width:60px}
@@ -301,16 +302,21 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
         <button class="chip seed" id="tSeed">Losuj układ</button>
       </section>
       <section class="pane" data-p="dymki">
-        <nav class="subs"><button data-s="wiad">Wiadomości</button><button data-s="wyglad">Wygląd</button><button data-s="miejsce">Miejsce</button></nav>
+        <nav class="subs"><button data-s="wiad">Wiadomości</button><button data-s="wyglad">Wygląd</button><button data-s="kolory">Kolory</button><button data-s="miejsce">Miejsce</button></nav>
         <div class="sub" data-s="wiad">
           <div id="bubs" class="scr"></div>
           <div class="row"><button class="btn" id="addIn">+ od kogoś</button><button class="btn" id="addOut">+ ode mnie</button></div>
         </div>
         <div class="sub" data-s="wyglad">
-          <span class="lbl">Kolory</span>
           <div class="seg" id="bst"><button data-v="jasny">jasny</button><button data-v="ciemny">ciemny</button><button data-v="retro">retro</button><button data-v="mono">czarno-biały</button></div>
           <span class="lbl">Układ</span>
           <div class="seg" id="bcol"><button data-v="strony">dwie strony</button><button data-v="lewo">po lewej</button><button data-v="prawo">po prawej</button><button data-v="srodek">na środku</button></div>
+          <span class="lbl">Ogonek</span>
+          <div class="seg" id="btl"><button data-v="gladki">gładki</button><button data-v="kanciasty">kanciasty, retro</button></div>
+        </div>
+        <div class="sub" data-s="kolory">
+          <div class="seg" id="bcseg"><button data-t="inBg">Od kogoś</button><button data-t="inFg">jego tekst</button><button data-t="outBg">Ode mnie</button><button data-t="outFg">mój tekst</button><button data-t="line">Obrys</button></div>
+          <div class="sw" id="bsw"></div>
         </div>
         <div class="sub" data-s="miejsce">
           <div class="seg" id="bpos"><button data-v="tc">góra</button><button data-v="c">środek</button><button data-v="bc">dół</button></div>
@@ -941,7 +947,9 @@ function syncUI(){
   document.querySelectorAll('#mine .card').forEach(b => b.classList.toggle('on', 'u:' + b.dataset.u === S.preset));
   const s = slides[cur];
   $('zoom').value = s ? s.zoom : 1; document.querySelector('[data-z]').textContent = s ? Math.round(s.zoom*100) + '%' : '100%';
-  document.querySelectorAll('#bst button').forEach(b => b.classList.toggle('on', b.dataset.v === S.bst));
+  document.querySelectorAll('#bst button').forEach(b => b.classList.toggle('on', b.dataset.v === S.bst && !S.bcus));
+  document.querySelectorAll('#btl button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.btail || 'gladki')));
+  if (typeof bcT !== 'undefined' && document.getElementById('bsw').firstChild) { document.querySelectorAll('#bcseg button').forEach(b => b.classList.toggle('on', b.dataset.t === bcT)); const cv0 = bcCur().toLowerCase(); document.querySelectorAll('#bsw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === cv0)); $('bsw').querySelector('.nol').style.display = bcT === 'line' ? '' : 'none'; if (/^#[0-9a-f]{6}$/i.test(cv0)) $('bpick').value = cv0; }
   document.querySelectorAll('#bcol button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.bcol || 'strony')));
 }
 function saveStyle(){ try { localStorage.setItem('retroNapisyStyl3', JSON.stringify(S)); } catch (e) {} }
@@ -1108,7 +1116,16 @@ $('bubs').addEventListener('click', e => { const L = bubL(false); if (!L) return
   if (x) { L.items.splice(+x.dataset.bx, 1); if (!L.items.length && !L.time) { slides[cur].layers = slides[cur].layers.filter(y => y !== L); if (sel === L.id) sel = null; } renderBubs(); bubChanged(); } });
 $('btime').addEventListener('input', e => { const L = bubL(true); if (L) { L.time = e.target.value; bubChanged(); } });
 $('bcol').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bcol = b.dataset.v; changed(true); } });
-$('bst').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bst = b.dataset.v; changed(true); } });
+$('bst').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bst = b.dataset.v; S.bcus = null; changed(true); } });
+$('btl').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.btail = b.dataset.v; changed(true); } });
+var bcT = 'inBg';
+const BCOLS = ['#ffffff','#e9e9eb','#f4e6cc','#ffd23f','#ff8a2a','#e5483b','#0a84ff','#7c3aed','#5fe3d0','#262626','#1c1c1e','#000000'];
+$('bsw').innerHTML = BCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor ${c}"></button>`).join('') + '<label aria-label="Własny kolor"><input type="color" id="bpick"></label><button data-c="" class="nol" aria-label="Bez obrysu">brak</button>';
+const bcCur = () => { const P = Object.assign({}, BST[S.bst] || BST.jasny, S.bcus || {}); const v = P[bcT]; return Array.isArray(v) ? v[0] : (v || ''); };
+const setBc = v => { S.bcus = Object.assign({}, S.bcus || {}, {[bcT]: v}); changed(true); };
+$('bcseg').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { bcT = b.dataset.t; syncUI(); } });
+$('bsw').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) setBc(b.dataset.c); });
+$('bpick').addEventListener('input', e => setBc(e.target.value));
 $('bpos').addEventListener('click', e => { const b = e.target.closest('[data-v]'); const L = bubL(true); if (b && L) { L.bpos = b.dataset.v; L.auto = true; renderBubs(); bubChanged(); } });
 
 /* bulk text */
@@ -1347,7 +1364,7 @@ function bubPath(c, x, y, w, h, r, tail){
 }
 function drawBubbles(c, L, M, W, top, st){
   if (!M.items.length && !M.metaH) return;
-  const P = BST[st.bst] || BST.jasny, {fs, lh, px, py} = M, r = fs * .95, m = W * .06, off = (L.x - .5) * W;
+  const P = Object.assign({}, BST[st.bst] || BST.jasny, st.bcus || {}), {fs, lh, px, py} = M, r = fs * .95, m = W * .06, off = (L.x - .5) * W;
   let y = top;
   c.save(); c.textBaseline = 'top';
   if (M.metaH) { c.font = `500 ${fs*.72}px "Helvetica Neue", Helvetica, "Inter Tight", sans-serif`; c.textAlign = 'center'; c.fillStyle = P.meta; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = fs*.3; c.fillText(L.time.trim(), W/2 + off, y); c.shadowBlur = 0; c.shadowColor = 'transparent'; y += M.metaH; }
@@ -1356,10 +1373,13 @@ function drawBubbles(c, L, M, W, top, st){
     y += it.gapA; const out = it.b.out, bc = st.bcol || 'strony', sp = st.bspr ?? 1, A = Math.max(M.maxW || 0, (W - 2*m) * sp), x = (bc === 'lewo' ? m : bc === 'prawo' ? W - m - it.w : bc === 'srodek' ? (W - it.w)/2 : out ? (W + A)/2 - it.w : (W - A)/2) + off;
     let bg = out ? P.outBg : P.inBg;
     if (Array.isArray(bg)) { const gr = c.createLinearGradient(0, y, 0, y + it.h); gr.addColorStop(0, bg[0]); gr.addColorStop(1, bg[1]); bg = gr; }
-    const tail = it.last && bc !== 'srodek' ? (((bc === 'strony' && out) || bc === 'prawo') ? 'r' : 'l') : null;
-    bubPath(c, x, y, it.w, it.h, r, tail);
+    const tail = it.last && bc !== 'srodek' ? (((bc === 'strony' && out) || bc === 'prawo') ? 'r' : 'l') : null, kan = st.btail === 'kanciasty' && tail;
+    if (kan) { c.beginPath(); c.roundRect(x, y, it.w, it.h, tail === 'r' ? [r, r, r*.18, r] : [r, r, r, r*.18]); } else bubPath(c, x, y, it.w, it.h, r, tail);
     c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = fs*.5; c.shadowOffsetY = fs*.12; c.fillStyle = bg; c.fill(); c.shadowColor = 'transparent'; c.shadowOffsetY = 0;
     if (P.line) { c.lineWidth = fs*.09; c.strokeStyle = P.line; c.stroke(); }
+    if (kan) { const X = tail === 'r' ? x + it.w : x, Y = y + it.h, d = tail === 'r' ? 1 : -1;
+      c.beginPath(); c.moveTo(X - d*r*1.05, Y); c.lineTo(X + d*r*.42, Y + r*.42); c.lineTo(X, Y - r*.95); c.closePath();
+      c.fillStyle = bg; c.fill(); c.lineJoin = 'miter'; c.lineWidth = P.line ? fs*.09 : fs*.05; c.strokeStyle = P.line || 'rgba(0,0,0,.28)'; c.stroke(); }
     c.fillStyle = out ? P.outFg : P.inFg; c.textAlign = 'left';
     it.lines.forEach((l,j) => c.fillText(l, x + px, y + py + j*lh + fs*.06));
     y += it.h;
