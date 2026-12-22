@@ -91,6 +91,7 @@ textarea{resize:none}
 .fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
 .fonts button{background:var(--bg);border:1.5px solid transparent;border-radius:10px;min-height:50px;padding:6px 10px;text-align:left;font-size:18px;line-height:1.1;overflow:hidden;font-weight:400}
 .fonts button.on{border-color:var(--acc)}
+.fonts button{position:relative}.fonts .fadd{font:600 14px "Inter Tight",sans-serif;color:var(--acc);border:1.5px dashed var(--line);text-align:center}.fonts .fx{position:absolute;right:4px;top:4px;font:700 11px "Inter Tight",sans-serif;color:var(--mute);padding:2px 5px}.fonts .nopl{display:block;font:600 10px "Inter Tight",sans-serif;font-style:normal;color:#e5a03b;margin-top:2px}
 .fonts h3{grid-column:1/-1;margin:8px 0 0;font:600 12px "Inter Tight";color:var(--mute)}
 .sw{display:flex;flex-wrap:wrap;gap:10px}
 .sw button{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.15)}
@@ -225,6 +226,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
       </section>
       <section class="pane" data-p="kroj">
         <div class="seg" id="fseg"><button data-t="font" class="on">Duży napis</button><button data-t="font2">Opis</button></div>
+        <input type="file" id="fFile" multiple hidden><p class="hint" id="fMsg" role="status" style="display:none;color:var(--acc)"></p>
         <div class="fonts" id="fonts"></div>
       </section>
       <section class="pane" data-p="kolor">
@@ -687,11 +689,55 @@ $('stampTxt').addEventListener('input', e => { S.stampTxt = e.target.value; chan
 
 /* fonts */
 const groups = [...new Set(Object.values(FONTS).map(v => v.g))];
-$('fonts').innerHTML = groups.map(g => `<h3>${g}</h3>` + Object.entries(FONTS).filter(([,v]) => v.g === g).map(([k,v]) => `<button data-f="${k}">${v.n}</button>`).join('')).join('');
-document.querySelectorAll('#fonts [data-f]').forEach(b => { const f = FONTS[b.dataset.f]; b.style.fontFamily = f.f; b.style.fontWeight = f.w; b.style.fontStyle = f.i ? 'italic' : 'normal'; });
+function styleFontBtns(sel){ document.querySelectorAll(sel).forEach(b => { const f = FONTS[b.dataset.f]; if (!f) return; b.style.fontFamily = f.f; b.style.fontWeight = f.w; b.style.fontStyle = f.i ? 'italic' : 'normal'; }); }
+function renderFonts(){
+  const own = Object.entries(FONTS).filter(([,v]) => v.u);
+  $('fonts').innerHTML = `<h3>Moje fonty</h3><button class="fadd" id="fAdd">+ Dodaj fonty z telefonu</button>` + own.map(([k,v]) => `<button data-f="${k}">${esc(v.n)}${v.pl === false ? '<i class="nopl">bez PL</i>' : ''}<span class="fx" data-fx="${k}" role="button" aria-label="Usuń font">✕</span></button>`).join('')
+    + groups.filter(g => g !== 'Moje fonty').map(g => `<h3>${g}</h3>` + Object.entries(FONTS).filter(([,v]) => v.g === g).map(([k,v]) => `<button data-f="${k}">${v.n}</button>`).join('')).join('');
+  styleFontBtns('#fonts [data-f]');
+  if ($('edFonts')) { $('edFonts').innerHTML = Object.entries(FONTS).filter(([k]) => k !== 'seg').map(([k,v]) => `<button data-f="${k}">${esc(v.n.split(' (')[0])}</button>`).join(''); styleFontBtns('#edFonts [data-f]'); }
+}
+renderFonts();
 let fTarget = 'font';
 $('fseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fTarget = b.dataset.t; syncUI(); });
-$('fonts').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; S[fTarget] = b.dataset.f; changed(); });
+$('fonts').addEventListener('click', e => {
+  if (e.target.closest('#fAdd')) { $('fFile').click(); return; }
+  const x = e.target.closest('[data-fx]'); if (x) { const k = x.dataset.fx; if (confirm(`Usunąć font „${FONTS[k]?.n}” z aplikacji?`)) delOwnFont(k); return; }
+  const b = e.target.closest('[data-f]'); if (!b) return; S[fTarget] = b.dataset.f; changed(); });
+/* własne fonty: zostają tylko na tym telefonie (IndexedDB), nigdzie nie są wysyłane */
+let fdbP = null;
+function fdb(){ if (!fdbP) fdbP = new Promise((res, rej) => { try { const r = indexedDB.open('napisyFonty', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return fdbP; }
+const fdbDo = (mode, fn) => fdb().then(db => new Promise((res, rej) => { const tx = db.transaction('f', mode), st = tx.objectStore('f'), r = fn(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }));
+function hasPL(fam){
+  const c = document.createElement('canvas').getContext('2d'), w = f => { c.font = `60px "${fam}", ${f}`; return c.measureText('ąęśżźćńłó').width; };
+  return Math.abs(w('monospace') - w('serif')) < .5;
+}
+async function regOwnFont(rec){
+  const fam = 'U ' + rec.k; const ff = new FontFace(fam, rec.buf); await ff.load(); document.fonts.add(ff);
+  FONTS[rec.k] = {g: 'Moje fonty', n: rec.n, f: `"${fam}", "Helvetica Neue", sans-serif`, w: 400, u: 1, pl: hasPL(fam)};
+}
+async function addOwnFonts(files){
+  let ok = 0, bad = [];
+  for (const f of files) {
+    if (!/\.(ttf|otf|woff2?)$/i.test(f.name)) { bad.push(f.name); continue; }
+    const n = f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const k = 'u_' + n.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    try { const rec = {k, n, buf: await f.arrayBuffer()}; await regOwnFont(rec); ok++; try { await fdbDo('readwrite', st => st.put(rec, k)); } catch (e) {} }
+    catch (e) { bad.push(f.name); }
+  }
+  if (!groups.includes('Moje fonty')) groups.unshift('Moje fonty');
+  renderFonts(); syncUI(); render(); thumbsSoon();
+  const nopl = Object.values(FONTS).filter(v => v.u && v.pl === false).length;
+  toastF(`Dodane fonty: ${ok}.` + (bad.length ? ` Nie dało się wczytać: ${bad.length}.` : '') + (nopl ? ' Oznaczone „bez PL” nie mają polskich znaków.' : ''));
+}
+async function delOwnFont(k){
+  delete FONTS[k]; try { await fdbDo('readwrite', st => st.delete(k)); } catch (e) {}
+  ['font','font2'].forEach(p => { if (S[p] === k) S[p] = p === 'font' ? 'helvb' : 'helv'; });
+  renderFonts(); changed(true);
+}
+function toastF(t){ const el = $('fMsg'); if (!el) return; el.textContent = t; el.style.display = 'block'; clearTimeout(toastF.t); toastF.t = setTimeout(() => el.style.display = 'none', 5000); }
+$('fFile').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addOwnFonts(fs); });
+fdbDo('readonly', st => st.getAll()).then(async recs => { if (!recs || !recs.length) return; for (const r of recs) { try { await regOwnFont(r); } catch (e) {} } renderFonts(); syncUI(); render(); thumbsSoon(); }).catch(() => {});
 
 /* colors */
 const COLORS = ['#ff8a2a','#ffd23f','#f6e27a','#f2d65a','#ffffff','#f4e6cc','#5fe3d0','#8dffb5','#ff4d4d','#e8a0ff','#9aa3ab','#000000','#1a0d05'];
@@ -918,8 +964,7 @@ function newAndEdit(){ const L = addLayer('head'); if (L) openEd(L, true); }
 let edL = null, edNew = false;
 const ED_COLORS = ['#ffffff','#000000','#ff8a2a','#ffd23f','#f6e27a','#f4e6cc','#5fe3d0','#8dffb5','#0a84ff','#ff4d4d','#e8a0ff','#9aa3ab'];
 $('edCols').innerHTML = ED_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor ${c}"></button>`).join('');
-$('edFonts').innerHTML = Object.entries(FONTS).filter(([k]) => k !== 'seg').map(([k,v]) => `<button data-f="${k}">${v.n.split(' (')[0]}</button>`).join('');
-document.querySelectorAll('#edFonts [data-f]').forEach(b => { const f = FONTS[b.dataset.f]; b.style.fontFamily = f.f; b.style.fontWeight = f.w; b.style.fontStyle = f.i ? 'italic' : 'normal'; });
+renderFonts();
 const AL_ICON = {left:'<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>', center:'<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', right:'<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'};
 const lFont = L => L.font || (L.t === 'cap' ? S.font2 : S.font), lColor = L => L.color || (L.t === 'cap' ? S.c2 : S.c1);
 function edSync(){
