@@ -176,6 +176,51 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 .fmtb{border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;color:var(--ink,#eee);background:transparent;min-width:44px}
 #ghost{position:absolute;opacity:0;pointer-events:none;z-index:0;max-width:none;transition:opacity .15s}#ghost.on{opacity:.35}#cv{position:relative;z-index:1}
 .rph{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.rw{background:var(--bg);border:1px solid var(--line);border-radius:7px;color:inherit;font-size:16px;padding:5px 6px;min-width:0;width:auto}.rw:focus{border-color:var(--acc);outline:none}#rwords{max-height:34vh;overflow-y:auto;margin-bottom:8px}.seg.tvw{display:flex;flex-wrap:wrap}body.reel #empty{display:none!important}
+
+/* --- układ jak w Lightroomie --- */
+#top{gap:2px;padding:calc(var(--st) + 4px) 8px 4px}
+#top .ib{width:40px;height:40px}
+#top .ib.sm{width:30px}
+#fsBtn{display:none!important}
+#count{cursor:pointer}
+#stage{padding:0;background:#000}
+#cv{border-radius:0;box-shadow:none}
+.subs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;justify-content:safe center;margin:-4px -14px 8px;padding:0 10px;border-bottom:1px solid var(--line)}
+.subs::-webkit-scrollbar{display:none}
+.subs button{flex:none;padding:9px 10px 8px;font-size:14px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+.subs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.sub{display:none}.sub.on{display:block}
+.none{color:var(--mute);font-size:13px;text-align:center;margin:18px 0 0}
+.scr{max-height:var(--scrH,120px);overflow-y:auto;overscroll-behavior:contain}
+.sl{grid-template-columns:96px minmax(0,1fr) 40px;gap:0 8px;padding:2px 0;min-height:40px}
+.sl span{font-size:13px;order:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl input{grid-column:auto;order:1;height:36px}
+.sl button{order:2;min-width:40px}
+.tg{min-height:40px;font-size:14px}
+.seg{margin-bottom:8px}
+.lbl{margin:4px 0 4px}
+.selbox{margin:0;padding:6px 10px;display:grid;gap:8px}
+.selbox .row .btn{height:40px}
+.fonts{grid-auto-flow:column;grid-template-rows:repeat(3,48px);grid-auto-columns:150px;grid-template-columns:none;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.fonts::-webkit-scrollbar{display:none}
+.fonts h3{display:none}
+.fonts button{min-height:0;height:48px;font-size:17px}
+.seg.tvw{flex-wrap:nowrap}.seg.tvw button{padding:9px 9px}
+.fonts button{white-space:nowrap;text-overflow:ellipsis;font-size:15px!important}
+.card{width:92px}.card canvas{width:92px;height:115px}
+#strip{grid-area:auto;background:transparent;border:0;padding:2px 0}
+#strip .th{width:78px}#strip .add{width:60px}
+.seed{position:absolute;right:14px;bottom:10px}
+.pane{position:relative;height:100%}
+.txg .seg{margin:0 0 6px}
+@media(max-width:899px){
+  #app{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "stage" "panel" "tabs"}
+  #panel{height:236px;overflow:hidden;padding:4px 14px 8px}
+  body.kb #tabs,body.kb .subs{display:none}
+  body.kb #panel{height:auto;max-height:42%;overflow-y:auto}
+  body.kb{--scrH:30vh}
+}
+@media(min-width:900px){#app{grid-template-areas:"top top" "stage side" "stage side"}#panel{overflow-y:auto}.fonts{grid-template-rows:repeat(6,48px)}}
 </style>
 </head>
 <body>
@@ -183,7 +228,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
   <header id="top">
     <button class="ib" id="undo" aria-label="Cofnij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="ib" id="redo" aria-label="Ponów"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
-    <div id="count">brak zdjęć</div>
+    <button class="ib sm" id="prevS" aria-label="Poprzedni slajd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><div id="count" role="button" aria-label="Slajdy">brak zdjęć</div><button class="ib sm" id="nextS" aria-label="Następny slajd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     <button class="fmtb" id="fmtTop" aria-label="Zmień format: post albo stories">4:5</button>
     <button class="ib" id="cmp" aria-label="Przytrzymaj, żeby zobaczyć bez napisów"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M12 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7z" fill="currentColor" opacity=".35"/></svg></button>
     <button class="ib" id="fsBtn" aria-label="Pełny ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -196,88 +241,115 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
     <div id="fsbar"><button class="fsb" id="fsDone">Gotowe</button><span id="fsCount"></span><button class="fsb" id="fsAdd" aria-label="Dodaj napis">Aa+</button></div>
     <div id="empty"><button id="emptyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><b>Dodaj zdjęcia</b>wybierz gotowe zdjęcia do karuzeli, możesz kilka naraz</button></div>
   </div>
-  <div id="strip"></div>
   <div id="side">
     <div id="panel">
       <section class="pane" data-p="tekst">
-        <div id="layers"></div>
-        <div class="row"><button class="btn" id="addHead">+ Napis</button><button class="btn" id="addCap">+ Opis</button></div>
-        <div id="selBox" class="selbox">
-          <div class="sl"><span>Wielkość: <em id="selName">napis</em></span><button id="kVal" aria-label="Przywróć wielkość"></button><input type="range" id="r_k" min="0.3" max="4" step="0.01" aria-label="Wielkość zaznaczonej warstwy"></div>
-          <div class="row"><button class="btn" id="dupBtn">Duplikuj</button><button class="btn" id="allBtn">Tak samo na wszystkich slajdach</button></div>
-          <div class="row"><button class="btn" id="autoBtn">Wróć na miejsce ze stylu</button><button class="btn" id="unsel">Odznacz</button></div>
+        <nav class="subs"><button data-s="napisy">Napisy</button><button data-s="warstwa">Zaznaczony</button><button data-s="calosc">Cała karuzela</button></nav>
+        <div class="sub" data-s="napisy">
+          <div id="layers" class="scr"></div>
+          <div class="row"><button class="btn" id="addHead">+ Napis</button><button class="btn" id="addCap">+ Opis</button></div>
         </div>
-        <details style="margin-top:8px"><summary class="hint" style="cursor:pointer;min-height:32px">Wklej tekst całej karuzeli naraz</summary>
-          <p class="hint">Slajdy oddziel pustą linią. Pierwsza linia to duży napis, reszta to opis.</p>
-          <textarea id="bulk" rows="6" placeholder="symbol zadaje pytanie&#10;znak czytasz od razu&#10;&#10;odrodzenie&#10;co wraca, a co się zmienia"></textarea>
+        <div class="sub" data-s="warstwa">
+          <div id="selBox" class="selbox">
+            <div class="sl"><span>Wielkość <em id="selName">napis</em></span><input type="range" id="r_k" min="0.3" max="4" step="0.01" aria-label="Wielkość zaznaczonej warstwy"><button id="kVal" aria-label="Przywróć wielkość"></button></div>
+            <div class="row"><button class="btn" id="dupBtn">Duplikuj</button><button class="btn" id="allBtn">Na wszystkich slajdach</button></div>
+            <div class="row"><button class="btn" id="autoBtn">Miejsce ze stylu</button><button class="btn" id="unsel">Odznacz</button></div>
+          </div>
+          <p class="none" id="noSel">Stuknij napis na zdjęciu</p>
+        </div>
+        <div class="sub" data-s="calosc">
+          <textarea id="bulk" rows="5" placeholder="symbol zadaje pytanie&#10;znak czytasz od razu&#10;&#10;odrodzenie&#10;co wraca, a co się zmienia"></textarea>
           <div class="row" style="margin-top:8px"><button class="btn" id="bulkGo">Rozłóż na slajdy</button></div>
-        </details>
+        </div>
       </section>
-      <section class="pane" data-p="style">
-        <div class="ph"><h2>Style napisów</h2></div>
-        <div class="hs" id="presets"></div>
-        <details class="more"><summary>Więcej stylów (<span id="moreN"></span>)</summary><div class="hs" id="morePresets"></div></details>
-        <div class="ph" style="margin-top:14px"><h2>Nagłówki filmowe</h2></div>
-        <div class="hs" id="filmPresets"></div>
-        <div class="ph" style="margin-top:14px"><h2>Moje style</h2></div>
-        <div class="hs" id="mine"></div>
-        <div class="save"><input type="text" id="pname" placeholder="nazwa stylu" aria-label="Nazwa nowego stylu"><button id="psave">Zapisz obecny</button></div>
-        <p class="hint" id="pinfo"></p>
+      <section class="pane" data-p="styl">
+        <nav class="subs"><button data-s="gotowe">Style</button><button data-s="wiecej">Więcej</button><button data-s="filmowe">Filmowe</button><button data-s="moje">Moje</button><button data-s="kroj">Krój</button><button data-s="kolor">Kolor</button></nav>
+        <div class="sub" data-s="gotowe"><div class="hs" id="presets"></div></div>
+        <div class="sub" data-s="wiecej"><div class="hs" id="morePresets"></div><span id="moreN" hidden></span></div>
+        <div class="sub" data-s="filmowe"><div class="hs" id="filmPresets"></div></div>
+        <div class="sub" data-s="moje">
+          <div class="hs" id="mine"></div>
+          <div class="save"><input type="text" id="pname" placeholder="nazwa stylu" aria-label="Nazwa nowego stylu"><button id="psave">Zapisz obecny</button></div>
+          <p class="hint" id="pinfo"></p>
+        </div>
+        <div class="sub" data-s="kroj">
+          <div class="seg" id="fseg"><button data-t="font" class="on">Duży napis</button><button data-t="font2">Opis</button></div>
+          <input type="file" id="fFile" multiple hidden><p class="hint" id="fMsg" role="status" style="display:none;color:var(--acc)"></p>
+          <div class="fonts" id="fonts"></div>
+        </div>
+        <div class="sub" data-s="kolor">
+          <div class="seg" id="cseg"><button data-t="c1" class="on">Duży napis</button><button data-t="c2">Opis i datownik</button><button data-t="olc">Obrys</button><button data-t="c3">Wyróżnienie</button></div>
+          <div class="sw" id="sw"></div>
+        </div>
       </section>
-      <section class="pane" data-p="kroj">
-        <div class="seg" id="fseg"><button data-t="font" class="on">Duży napis</button><button data-t="font2">Opis</button></div>
-        <input type="file" id="fFile" multiple hidden><p class="hint" id="fMsg" role="status" style="display:none;color:var(--acc)"></p>
-        <div class="fonts" id="fonts"></div>
+      <section class="pane" data-p="efekty">
+        <nav class="subs"><button data-s="blask">Blask</button><button data-s="rozmiar">Rozmiar</button><button data-s="litery">Litery</button><button data-s="miejsce">Miejsce</button><button data-s="dodatki">Dodatki</button></nav>
+        <div class="sub" data-s="blask"><div id="fx"></div></div>
+        <div class="sub" data-s="rozmiar"><div id="lay"></div></div>
+        <div class="sub" data-s="litery"><div id="tog1"></div></div>
+        <div class="sub" data-s="miejsce"><div class="pos" id="pos"></div></div>
+        <div class="sub" data-s="dodatki"><div id="tog2"></div></div>
       </section>
-      <section class="pane" data-p="kolor">
-        <div class="seg" id="cseg"><button data-t="c1" class="on">Duży napis</button><button data-t="c2">Opis i datownik</button><button data-t="olc">Obrys</button><button data-t="c3">Wyróżnienie</button></div>
-        <div class="sw" id="sw"></div>
-      </section>
-      <section class="pane" data-p="efekty"><div id="fx"></div></section>
       <section class="pane" data-p="faktury">
-        <div class="ph"><h2>Stare zdjęcie</h2><button class="chip" id="tSeed">Losuj efekt</button></div>
-        <div id="tex"></div>
+        <nav class="subs"><button data-s="ziarno">Ziarno</button><button data-s="kurz">Kurz</button><button data-s="plamy">Plamy</button><button data-s="swiatlo">Prześwietlenie</button></nav>
+        <div class="sub" data-s="ziarno"><div id="tex_ziarno"></div></div>
+        <div class="sub" data-s="kurz"><div id="tex_kurz"></div></div>
+        <div class="sub" data-s="plamy"><div id="tex_plamy"></div></div>
+        <div class="sub" data-s="swiatlo"><div id="tex_swiatlo"></div></div>
+        <div id="tex" hidden></div>
+        <button class="chip seed" id="tSeed">Losuj układ</button>
       </section>
       <section class="pane" data-p="dymki">
-        <div class="seg" id="bst"><button data-v="jasny">jasny</button><button data-v="ciemny">ciemny</button><button data-v="retro">retro</button><button data-v="mono">czarno-biały</button></div>
-        <span class="lbl">Układ wiadomości</span>
-        <div class="seg" id="bcol"><button data-v="strony">po dwóch stronach</button><button data-v="lewo">jedna pod drugą</button><button data-v="srodek">na środku</button></div>
-        <div id="bubs"></div>
-        <div class="row"><button class="btn" id="addIn">+ od kogoś</button><button class="btn" id="addOut">+ ode mnie</button></div>
-        <label class="lbl" for="btime">Napis nad rozmową (np. dziś, 23:41)</label>
-        <input type="text" id="btime" placeholder="dziś, 23:41">
-        <span class="lbl">Miejsce rozmowy na slajdzie</span>
-        <div class="seg" id="bpos"><button data-v="tc">góra</button><button data-v="c">środek</button><button data-v="bc">dół</button></div>
-        <div class="sl"><span>Wielkość dymków</span><button data-r="bsz" aria-label="Przywróć wielkość dymków"></button><input type="range" id="r_bsz" data-k="bsz" min="2.4" max="6" step="0.1" aria-label="Wielkość dymków"></div>
+        <nav class="subs"><button data-s="wiad">Wiadomości</button><button data-s="wyglad">Wygląd</button><button data-s="miejsce">Miejsce</button></nav>
+        <div class="sub" data-s="wiad">
+          <div id="bubs" class="scr"></div>
+          <div class="row"><button class="btn" id="addIn">+ od kogoś</button><button class="btn" id="addOut">+ ode mnie</button></div>
+        </div>
+        <div class="sub" data-s="wyglad">
+          <span class="lbl">Kolory</span>
+          <div class="seg" id="bst"><button data-v="jasny">jasny</button><button data-v="ciemny">ciemny</button><button data-v="retro">retro</button><button data-v="mono">czarno-biały</button></div>
+          <span class="lbl">Układ</span>
+          <div class="seg" id="bcol"><button data-v="strony">po dwóch stronach</button><button data-v="lewo">jedna pod drugą</button><button data-v="srodek">na środku</button></div>
+        </div>
+        <div class="sub" data-s="miejsce">
+          <div class="seg" id="bpos"><button data-v="tc">góra</button><button data-v="c">środek</button><button data-v="bc">dół</button></div>
+          <div class="sl"><span>Wielkość</span><input type="range" id="r_bsz" data-k="bsz" min="2.4" max="6" step="0.1" aria-label="Wielkość dymków"><button data-r="bsz" aria-label="Przywróć wielkość dymków"></button></div>
+          <input type="text" id="btime" placeholder="napis nad rozmową, np. dziś, 23:41" aria-label="Napis nad rozmową">
+        </div>
       </section>
-      <section class="pane" data-p="uklad">
-        <span class="lbl">Miejsce napisów na wszystkich slajdach (cofa ręczne przesunięcia)</span>
-        <div class="pos" id="pos"></div>
-        <div id="lay"></div>
-        <div id="tog"></div>
+      <section class="pane" data-p="slajdy">
+        <nav class="subs"><button data-s="zdjecia">Zdjęcia</button><button data-s="format">Format</button><button data-s="kadr">Kadr</button></nav>
+        <div class="sub" data-s="zdjecia">
+          <div id="strip"></div>
+          <div class="row" style="margin-top:8px"><button class="btn" id="left">◀ przesuń</button><button class="btn" id="right">przesuń ▶</button><button class="btn" id="del">Usuń</button></div>
+        </div>
+        <div class="sub" data-s="format">
+          <div class="seg" id="fmt"><button data-v="1350">4:5 post</button><button data-v="1920">9:16 stories</button><button data-v="1920w">stories, kadr kinowy</button></div>
+          <div id="tog3"></div>
+        </div>
+        <div class="sub" data-s="kadr"><div id="crop"></div><p class="none">Przesuń zdjęcie palcem</p></div>
       </section>
       <section class="pane" data-p="rolka">
-        <div class="ph"><h2>Napisy do rolki</h2><button class="chip" id="reelOff" style="display:none">Wróć do karuzeli</button></div>
+        <nav class="subs"><button data-s="wideo">Wideo</button><button data-s="slowa">Słowa</button><button data-s="wyglad">Wygląd</button><button data-s="zapis">Zapisz</button></nav>
         <input type="file" id="rfile" accept="video/*" hidden><input type="file" id="rsrtFile" accept=".srt,text/plain" hidden>
-        <div class="row"><button class="btn acc" id="rpick">Wgraj wideo</button><button class="btn" id="rplay" disabled>▶ Odtwórz</button></div>
-        <p class="hint" id="rinfo" style="margin:6px 0"></p>
-        <div class="row"><button class="btn" id="rasr" disabled>Rozpoznaj mowę</button><button class="btn" id="rsrtIn">Wczytaj SRT</button></div>
-        <p class="hint" id="rmsg" role="status" style="min-height:18px;color:var(--acc)"></p>
-        <div id="rwords"></div>
-        <span class="lbl">Animacja</span>
-        <div class="seg tvw" id="rmode"></div>
-        <span class="lbl">Miejsce napisów</span>
-        <div class="seg" id="rpos"></div>
-        <div class="sl"><span>Wielkość napisów</span><button id="rszV" aria-label="Wielkość"></button><input type="range" id="rsz" min=".6" max="2.6" step=".01" aria-label="Wielkość napisów"></div>
-        <div class="sl"><span>Najwięcej słów naraz</span><button id="rmaxV" aria-label="Słów naraz"></button><input type="range" id="rmax" min="1" max="6" step="1" aria-label="Najwięcej słów naraz"></div>
-        <div class="row"><button class="btn acc" id="rexp" disabled>Nagraj wideo z napisami</button><button class="btn" id="rsrt" disabled>Zapisz SRT</button></div>
-        <button class="btn acc" id="rsave" style="display:none;width:100%;margin-top:8px">Zapisz wideo</button>
-        <p class="hint"><button class="chip" id="rback">Pokaż rolkę</button></p>
-      </section>
-      <section class="pane" data-p="kadr">
-        <div class="seg" id="fmt"><button data-v="1350">4:5 post</button><button data-v="1920">9:16 stories</button><button data-v="1920w">stories, kadr kinowy</button></div>
-        <div id="crop"></div>
-        <div class="row" style="margin-top:6px"><button class="btn" id="left">◀ przesuń</button><button class="btn" id="right">przesuń ▶</button><button class="btn" id="del">Usuń slajd</button></div>
+        <div class="sub" data-s="wideo">
+          <div class="row"><button class="btn acc" id="rpick">Wgraj wideo</button><button class="btn" id="rplay" disabled>▶ Odtwórz</button></div>
+          <p class="hint" id="rinfo" style="margin:6px 0"></p>
+          <div class="row"><button class="btn" id="rasr" disabled>Rozpoznaj mowę</button><button class="btn" id="rsrtIn">Wczytaj SRT</button></div>
+          <p class="hint" id="rmsg" role="status" style="min-height:18px;color:var(--acc)"></p>
+          <div class="row"><button class="chip" id="reelOff" style="display:none">Wróć do karuzeli</button><button class="chip" id="rback">Pokaż rolkę</button></div>
+        </div>
+        <div class="sub" data-s="slowa"><div id="rwords" class="scr"></div></div>
+        <div class="sub" data-s="wyglad">
+          <div class="seg tvw" id="rmode"></div>
+          <div class="seg" id="rpos"></div>
+          <div class="sl"><span>Wielkość</span><input type="range" id="rsz" min=".6" max="2.6" step=".01" aria-label="Wielkość napisów"><button id="rszV" aria-label="Wielkość"></button></div>
+          <div class="sl"><span>Słów naraz</span><input type="range" id="rmax" min="1" max="6" step="1" aria-label="Najwięcej słów naraz"><button id="rmaxV" aria-label="Słów naraz"></button></div>
+        </div>
+        <div class="sub" data-s="zapis">
+          <div class="row"><button class="btn acc" id="rexp" disabled>Nagraj wideo z napisami</button><button class="btn" id="rsrt" disabled>Zapisz SRT</button></div>
+          <button class="btn acc" id="rsave" style="display:none;width:100%;margin-top:8px">Zapisz wideo</button>
+        </div>
       </section>
     </div>
     <nav id="tabs"></nav>
@@ -642,38 +714,50 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const TABS = [
   ['tekst','Tekst', I('<path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/>')],
-  ['style','Style', I('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="18" height="6" rx="1.5"/>')],
-  ['kroj','Krój', I('<path d="M3 19 8 5l5 14"/><path d="M5 14h6"/><path d="M15 12.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 11v8"/>')],
-  ['kolor','Kolor', I('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>')],
+  ['styl','Styl', I('<path d="M3 19 8 5l5 14"/><path d="M5 14h6"/><path d="M15 12.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 11v8"/>')],
   ['efekty','Efekty', I('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>')],
   ['faktury','Faktury', I('<path d="M4 4h16v13l-3 3-2-2-3 3-2-2-3 2-3-2z"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="12" r="1"/><path d="M8 14c1.5 1 3 1 4 0"/>')],
   ['dymki','Dymki', I('<path d="M4 5h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H9l-4 3v-3a3 3 0 0 1-1-2.2V8a3 3 0 0 1 0 0z"/><path d="M20 10a2 2 0 0 1 1 1.7V15a2 2 0 0 1-1 1.7V19l-2.5-2"/>')],
-  ['uklad','Układ', I('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 15h10M7 18h6"/>')],
-  ['rolka','Rolka', I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>')],
-  ['kadr','Kadr', I('<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>')]
+  ['slajdy','Slajdy', I('<rect x="3" y="5" width="13" height="15" rx="2"/><path d="M19 7v12M22 9v8"/>')],
+  ['rolka','Rolka', I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>')]
 ];
 $('tabs').innerHTML = TABS.map(([k,n,ic]) => `<button data-t="${k}" aria-label="${n}">${ic}${n}</button>`).join('');
-function setTab(t){
-  tab = t;
+const subOf = {};
+const OLD = {style: ['styl','gotowe'], kroj: ['styl','kroj'], kolor: ['styl','kolor'], uklad: ['efekty','miejsce'], kadr: ['slajdy','kadr']};
+let mainTab = 'tekst';
+function setTab(t, s){
+  if (OLD[t]) [t, s] = OLD[t];
+  const pane = document.querySelector(`.pane[data-p="${t}"]`); if (!pane) return;
+  s = s || subOf[t] || pane.querySelector('.subs button')?.dataset.s; subOf[t] = s; mainTab = t;
+  tab = t === 'slajdy' && s === 'kadr' ? 'kadr' : t === 'styl' ? 'style' : t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.p === t));
-  $('stage').style.cursor = t === 'kadr' && slides.length ? 'grab' : '';
-  if (t === 'style') thumbsSoon();
-  requestAnimationFrame(() => document.querySelectorAll('.pane.on textarea').forEach(a => { a.style.height = 'auto'; a.style.height = (a.scrollHeight + a.offsetHeight - a.clientHeight) + 'px'; }));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p === pane));
+  pane.querySelectorAll('.subs button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  pane.querySelectorAll('.sub').forEach(p => p.classList.toggle('on', p.dataset.s === s));
+  pane.querySelector('.subs button.on')?.scrollIntoView({inline: 'center', block: 'nearest'});
+  $('stage').style.cursor = tab === 'kadr' && slides.length ? 'grab' : '';
+  if (tab === 'style') thumbsSoon();
+  if (t === 'rolka' && reel.video && !reel.on) { reel.on = true; reelSync(); render(); }
+  requestAnimationFrame(() => document.querySelectorAll('.sub.on textarea').forEach(a => { a.style.height = 'auto'; a.style.height = (a.scrollHeight + a.offsetHeight - a.clientHeight) + 'px'; }));
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); });
+$('panel').addEventListener('click', e => { const b = e.target.closest('.subs button'); if (b) setTab(b.closest('.pane').dataset.p, b.dataset.s); });
 
 /* ---------- sliders + toggles ---------- */
 const FX = [['glow','Podświetlenie',0,1,.01],['shadow','Cień pod napisem',0,1,.01],['olw','Grubość obrysu',.02,.25,.005],['glitch','Glitch RGB',0,1,.01]];
 const LAY = [['hs','Wielkość napisu',3,16,.1],['cs','Wielkość opisu',1.8,6,.1],['sq','Szerokość liter',.5,1.2,.01],['ls','Odstęp liter',-.08,.3,.005],['lh','Odstęp wierszy',.75,1.6,.01]];
-const TOG = [['safe','Pokaż strefy ucięte w siatce profilu lub zasłonięte w stories'],['ol','Obrys liter'],['lower','Małe litery'],['upper','Wielkie litery w napisie'],['bars','Pasy kinowe (góra i dół)'],['dash','Myślnik dialogowy na początku'],['stamp','Datownik w rogu'],['num','Numer slajdu (1/6)']];
+const TOG = [['safe','Pokaż strefy ucięte w profilu i stories'],['ol','Obrys liter'],['lower','Małe litery'],['upper','Wielkie litery'],['bars','Pasy kinowe (góra i dół)'],['dash','Myślnik dialogowy'],['stamp','Datownik w rogu'],['num','Numer slajdu (1/6)']];
 const slider = ([k,n,mi,ma,st]) => `<div class="sl"><span>${n}</span><button data-r="${k}" aria-label="Przywróć: ${n}"></button><input type="range" id="r_${k}" data-k="${k}" min="${mi}" max="${ma}" step="${st}" aria-label="${n}"></div>`;
 $('fx').innerHTML = FX.map(slider).join('');
 $('tex').innerHTML = TEXUI.map(([k,n,vk,vs]) => `<div class="txg">${slider([k,n,0,1,.01])}${vs === 'OVL' ? `<div class="seg tv ovl" id="ovlChips"></div><input type="file" id="ovFile" accept="image/*" hidden>` : vk === 'tSide' ? `<div class="seg" id="tside"><button data-v="t">Góra</button><button data-v="b">Dół</button><button data-v="l">Lewo</button><button data-v="r">Prawo</button></div>` : vs ? `<div class="seg tv" data-tv="${vk}" data-base="${k}">${vs.map((x,j) => Array.isArray(x) ? `<button data-v="${x[1]}">${x[0]}</button>` : `<button data-v="${j}">${x}</button>`).join('')}</div>` : ''}</div>`).join('');
+[...$('tex').children].forEach((g, i) => $(['tex_ziarno','tex_ziarno','tex_kurz','tex_plamy','tex_swiatlo'][i] || 'tex_kurz').appendChild(g));
 renderOvl(); $('ovFile')?.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) addOverlayFile(f); });
-$('tex').addEventListener('click', e => { const dl = e.target.closest('[data-ovdel]'); if (dl) { e.stopPropagation(); const id = dl.dataset.ovdel; ovMine = ovMine.filter(m => m.id !== id); delete ovImgs[id]; if (S.ovl === id) S.ovl = 'c'; saveOvMine(); renderOvl(); changed(true); return; } if (e.target.closest('#ovAdd')) { $('ovFile').click(); return; } const ob = e.target.closest('[data-ov]'); if (ob) { S.ovl = ob.dataset.ov; if (!(S.tOvl > 0)) S.tOvl = .9; renderOvl(); changed(true); return; } const b = e.target.closest('[data-tv] button'); if (!b) return; const g = b.parentNode; S[g.dataset.tv] = +b.dataset.v; if (!(S[g.dataset.base] > 0)) S[g.dataset.base] = .6; changed(true); });
+document.querySelector('.pane[data-p="faktury"]').addEventListener('click', e => { const dl = e.target.closest('[data-ovdel]'); if (dl) { e.stopPropagation(); const id = dl.dataset.ovdel; ovMine = ovMine.filter(m => m.id !== id); delete ovImgs[id]; if (S.ovl === id) S.ovl = 'c'; saveOvMine(); renderOvl(); changed(true); return; } if (e.target.closest('#ovAdd')) { $('ovFile').click(); return; } const ob = e.target.closest('[data-ov]'); if (ob) { S.ovl = ob.dataset.ov; if (!(S.tOvl > 0)) S.tOvl = .9; renderOvl(); changed(true); return; } const b = e.target.closest('[data-tv] button'); if (!b) return; const g = b.parentNode; S[g.dataset.tv] = +b.dataset.v; if (!(S[g.dataset.base] > 0)) S[g.dataset.base] = .6; changed(true); });
 $('lay').innerHTML = LAY.map(slider).join('');
-$('tog').innerHTML = TOG.map(([k,n]) => `<label class="tg">${n}<input type="checkbox" id="t_${k}" data-k="${k}"></label>`).join('') + '<input type="text" id="stampTxt" aria-label="Tekst datownika" style="margin-top:6px">';
+const tgH = k => { const [, n] = TOG.find(x => x[0] === k); return `<label class="tg">${n}<input type="checkbox" id="t_${k}" data-k="${k}"></label>`; };
+$('tog1').innerHTML = ['ol','upper','lower','dash'].map(tgH).join('');
+$('tog2').innerHTML = ['stamp','num','bars'].map(tgH).join('') + '<input type="text" id="stampTxt" aria-label="Tekst datownika" placeholder="tekst datownika" style="margin-top:6px">';
+$('tog3').innerHTML = tgH('safe');
 $('crop').innerHTML = `<div class="sl"><span>Przybliżenie</span><button data-z="1" aria-label="Przywróć przybliżenie"></button><input type="range" id="zoom" min="1" max="2.5" step="0.01" aria-label="Przybliżenie"></div>`;
 const RANGES = [...FX, ...TEX, ...LAY, ['bsz','Wielkość dymków',2.4,6,.1]];
 const fmtVal = ([k,,mi,ma], v) => k === 'bsz' ? v.toFixed(1) : k === 'sq' || k === 'lh' ? Math.round(v*100) + '%' : k === 'ls' ? (v*100).toFixed(1) : k === 'hs' || k === 'cs' ? v.toFixed(1) : Math.round((v-mi)/(ma-mi)*100);
@@ -761,7 +845,7 @@ const groups = [...new Set(Object.values(FONTS).map(v => v.g))];
 function styleFontBtns(sel){ document.querySelectorAll(sel).forEach(b => { const f = FONTS[b.dataset.f]; if (!f) return; b.style.fontFamily = f.f; b.style.fontWeight = f.w; b.style.fontStyle = f.i ? 'italic' : 'normal'; }); }
 function renderFonts(){
   const own = Object.entries(FONTS).filter(([,v]) => v.u);
-  $('fonts').innerHTML = `<h3>Moje fonty</h3><button class="fadd" id="fAdd">+ Dodaj fonty z telefonu</button>` + own.map(([k,v]) => `<button data-f="${k}">${esc(v.n)}${v.pl === false ? '<i class="nopl">bez PL</i>' : ''}<span class="fx" data-fx="${k}" role="button" aria-label="Usuń font">✕</span></button>`).join('')
+  $('fonts').innerHTML = `<h3>Moje fonty</h3><button class="fadd" id="fAdd">+ Dodaj fonty</button>` + own.map(([k,v]) => `<button data-f="${k}">${esc(v.n)}${v.pl === false ? '<i class="nopl">bez PL</i>' : ''}<span class="fx" data-fx="${k}" role="button" aria-label="Usuń font">✕</span></button>`).join('')
     + groups.filter(g => g !== 'Moje fonty').map(g => `<h3>${g}</h3>` + Object.entries(FONTS).filter(([,v]) => v.g === g).map(([k,v]) => `<button data-f="${k}">${v.n}</button>`).join('')).join('');
   styleFontBtns('#fonts [data-f]');
   if ($('edFonts')) { $('edFonts').innerHTML = Object.entries(FONTS).filter(([k]) => k !== 'seg').map(([k,v]) => `<button data-f="${k}">${esc(v.n.split(' (')[0])}</button>`).join(''); styleFontBtns('#edFonts [data-f]'); }
@@ -935,6 +1019,15 @@ function refresh(pushHist){
   syncUI(); renderLayers(); renderBubs(); snap(); render(); thumbsSoon();
   if (pushHist) histSoon();
 }
+$('prevS').onclick = () => { if (cur > 0) { cur--; sel = null; refresh(); } };
+$('nextS').onclick = () => { if (cur < slides.length - 1) { cur++; sel = null; refresh(); } };
+$('count').onclick = () => setTab('slajdy', 'zdjecia');
+/* klawiatura: panel się zwija, podgląd zostaje nad klawiaturą */
+const isTxt = el => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|)$/.test(el.type))) && el.closest('#panel');
+function kbFit(){ const v = window.visualViewport, app = $('app'); if (v && document.body.classList.contains('kb')) { app.style.height = v.height + 'px'; app.style.transform = `translateY(${v.offsetTop}px)`; } else { app.style.height = ''; app.style.transform = ''; } }
+document.addEventListener('focusin', e => { if (isTxt(e.target)) { document.body.classList.add('kb'); kbFit(); setTimeout(() => { kbFit(); e.target.scrollIntoView({block: 'nearest'}); }, 350); } });
+document.addEventListener('focusout', e => { if (isTxt(e.target)) setTimeout(() => { if (!isTxt(document.activeElement)) { document.body.classList.remove('kb'); kbFit(); window.scrollTo(0, 0); } }, 120); });
+window.visualViewport?.addEventListener('resize', kbFit); window.visualViewport?.addEventListener('scroll', kbFit);
 $('strip').addEventListener('click', e => { if (e.target.closest('#addMore')) { $('file').click(); return; }
   if (e.target.closest('.x')) { $('ask').classList.add('on'); return; } const t = e.target.closest('.th'); if (t) { cur = +t.dataset.i; sel = null; refresh(); } });
 const go = d => { if (!slides.length) return; cur = (cur + d + slides.length) % slides.length; sel = null; refresh(); };
@@ -960,17 +1053,17 @@ document.addEventListener('keydown', e => {
 
 /* text layers list */
 const fitTA = t => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + 'px'; };
-window.addEventListener('resize', () => document.querySelectorAll('.pane.on textarea').forEach(fitTA));
+window.addEventListener('resize', () => document.querySelectorAll('.sub.on textarea').forEach(fitTA));
 function renderLayers(){
   const s = slides[cur], Ls = s ? s.layers.filter(L => L.t !== 'bub') : [];
   $('layers').innerHTML = Ls.map(L => `<div class="lay${L.id === sel ? ' on' : ''}" data-id="${L.id}"><button class="side${L.t === 'cap' ? ' cap' : ''}" data-role="${L.id}" aria-label="Zmień rodzaj">${L.t === 'cap' ? 'Opis' : 'Napis'}</button><textarea rows="1" data-lt="${L.id}" placeholder="${L.t === 'cap' ? 'mały opis' : 'duży napis'}" aria-label="Tekst warstwy">${esc(L.text)}</textarea><button class="x" data-lx="${L.id}" aria-label="Usuń warstwę">×</button></div>`).join('') || (s ? '<p class="hint" style="margin:0 0 10px">Ten slajd nie ma napisów. Dodaj warstwę poniżej.</p>' : '<p class="hint" style="margin:0 0 10px">Najpierw dodaj zdjęcia.</p>');
   $('layers').querySelectorAll('textarea').forEach(fitTA);
   const L = getL(sel);
-  $('selBox').style.display = L ? '' : 'none';
+  $('selBox').style.display = L ? '' : 'none'; $('noSel').style.display = L ? 'none' : '';
   if (L) { $('r_k').value = L.k; $('kVal').textContent = Math.round(L.k * 100) + '%'; $('selName').textContent = L.t === 'bub' ? 'dymki' : L.t === 'cap' ? 'opis' : 'napis'; }
 }
 function select(id){ sel = id; renderLayers(); render(); }
-$('layers').addEventListener('focusin', e => { const t = e.target.closest('[data-lt]'); if (t && sel !== t.dataset.lt) { sel = t.dataset.lt; $('layers').querySelectorAll('.lay').forEach(r => r.classList.toggle('on', r.dataset.id === sel)); const L = getL(sel); $('selBox').style.display = ''; $('r_k').value = L.k; $('kVal').textContent = Math.round(L.k*100) + '%'; $('selName').textContent = L.t === 'cap' ? 'opis' : 'napis'; render(); } });
+$('layers').addEventListener('focusin', e => { const t = e.target.closest('[data-lt]'); if (t && sel !== t.dataset.lt) { sel = t.dataset.lt; $('layers').querySelectorAll('.lay').forEach(r => r.classList.toggle('on', r.dataset.id === sel)); const L = getL(sel); $('selBox').style.display = ''; $('noSel').style.display = 'none'; $('r_k').value = L.k; $('kVal').textContent = Math.round(L.k*100) + '%'; $('selName').textContent = L.t === 'cap' ? 'opis' : 'napis'; render(); } });
 $('layers').addEventListener('input', e => { const t = e.target.closest('[data-lt]'); if (!t) return; const L = getL(t.dataset.lt); if (!L) return; L.text = t.value; fitTA(t); render(); histSoon(); snap(); thumbsSoon(); });
 $('layers').addEventListener('click', e => {
   const s = slides[cur]; if (!s) return;
