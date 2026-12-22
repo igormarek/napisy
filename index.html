@@ -14,7 +14,7 @@
 <title>Retro napisy na karuzele</title>
 <meta name="claude:search" content="Edytor napisów na karuzele Instagram w formie aplikacji na telefon: duży podgląd, pasek slajdów i narzędzia w zakładkach na dole. Napisy są warstwami, które przesuwa się, obraca i skaluje palcami z przyciąganiem do linii pomocniczych i koszem, jak w edycji Stories. Retro style napisów z podświetleniem, obrysem, ziarnem i datownikiem, dymki wiadomości (także jedna pod drugą), nagłówki inspirowane filmami (Nienawiść, Drive, Twin Peaks i inne), wyróżnianie słów kolorem, zapis do Zdjęć, faktury starego zdjęcia (ziarno, papier, kurz, plamki, prześwietlenia), pełny ekran, cofanie i własne presety. Formaty 4:5 (post), 9:16 (stories) i stories z poziomym kadrem kinowym 5:4 na czarnym tle. Napisy do rolek słowo po słowie: rozpoznawanie mowy, animacje, eksport MP4 i SRT. Eksport do JPG lub ZIP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;0,800;1,500;1,600&family=Outfit:wght@300;400&family=Pathway+Gothic+One&family=Unbounded:wght@800&family=Syncopate:wght@400;700&family=Lexend+Exa:wght@900&family=Mr+Dafoe&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=IM+Fell+English+SC&family=Alfa+Slab+One&family=Gloock&family=Oswald:wght@600&family=Bodoni+Moda:opsz,wght@6..96,900&family=Rubik:wght@800&family=Anton&family=Permanent+Marker&family=Caveat+Brush&family=Archivo+Narrow:wght@400;600;700&family=Archivo+Black&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Space+Mono:wght@400;700&family=Share+Tech+Mono&family=Instrument+Serif:ital@0;1&family=Abril+Fatface&family=Playfair+Display:ital,wght@1,700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,800;1,600&family=Shrikhand&family=Righteous&family=Limelight&family=Poiret+One&family=Monoton&family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;0,800;1,500;1,600;1,700&family=Outfit:wght@300;400&family=Pathway+Gothic+One&family=Unbounded:wght@800&family=Syncopate:wght@400;700&family=Lexend+Exa:wght@900&family=Mr+Dafoe&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=IM+Fell+English+SC&family=Alfa+Slab+One&family=Gloock&family=Oswald:wght@600&family=Bodoni+Moda:opsz,wght@6..96,900&family=Rubik:wght@800&family=Anton&family=Permanent+Marker&family=Caveat+Brush&family=Archivo+Narrow:wght@400;600;700&family=Archivo+Black&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Space+Mono:wght@400;700&family=Share+Tech+Mono&family=Instrument+Serif:ital@0;1&family=Abril+Fatface&family=Playfair+Display:ital,wght@1,700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,800;1,600&family=Shrikhand&family=Righteous&family=Limelight&family=Poiret+One&family=Monoton&family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"DSEG7";src:url("https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Regular.woff2") format("woff2")}
 :root{color-scheme:dark;--bg:#0b1514;--bar:#0f1c1b;--panel:#122221;--line:#24403c;--ink:#ece6dc;--mute:#8fa9a4;--acc:#ff8a2a;--tq:#5fe3d0;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
@@ -390,6 +390,7 @@ const FONTS = {
   helvb:  {g:'Groteski', n:'Helvetica pogrubiona', f:'"Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif', w:700},
   helvI:  {g:'Groteski', n:'Helvetica kursywa', f:'"Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif', w:500, i:1},
   helvIB: {g:'Groteski', n:'Helvetica kursywa pogrubiona', f:'"Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif', w:600, i:1},
+  interBI:{g:'Groteski', n:'Gruba kursywa (napisy z rolek)', f:'"Inter Tight", "Helvetica Neue", sans-serif', w:700, i:1},
   thin:   {g:'Groteski', n:'Cienka groteska', f:'Outfit, "Helvetica Neue", sans-serif', w:300},
   heavy:  {g:'Groteski', n:'Bardzo gruba groteska', f:'"Inter Tight", "Helvetica Neue", sans-serif', w:800},
   path:   {g:'Groteski', n:'Wąska wysoka (napisy filmowe)', f:'"Pathway Gothic One", "Arial Narrow", sans-serif', w:400},
@@ -438,6 +439,7 @@ const PRESETS = [
   {n:'Ciężki biały plakat', s:{font:'heavy',font2:'helvb',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,grain:.2,grade:.3,pos:'c',lower:true,stamp:false,hs:15,cs:5,ol:false,shadow:.75,dash:false,sq:1,ls:-.05,lh:.82}},
   {n:'Wąska biała, napisy filmowe', s:{font:'path',font2:'helv',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,grain:.25,grade:.3,pos:'tc',lower:false,stamp:false,hs:8,cs:3.2,ol:false,shadow:.6,dash:true,sq:1,ls:0,lh:1.1}},
   {n:'Wąski żółty szeryf', s:{font:'dmser',font2:'helvI',c1:'#f2d65a',c2:'#f2d65a',glow:.15,glitch:0,grain:.3,grade:.4,pos:'tc',lower:false,stamp:false,hs:9.5,cs:3,ol:false,shadow:.6,dash:false,sq:.66,ls:0,lh:1.12}},
+  {n:'Żółte napisy z rolki', s:{font:'interBI',font2:'interBI',c1:'#fefe56',c2:'#fefe56',glow:0,glitch:0,pos:'bc',lower:false,stamp:false,hs:5.2,cs:3,ol:false,shadow:.85,dash:false,sq:1,ls:0,lh:1.1}},
   {n:'Cienka biała groteska', s:{font:'thin',font2:'thin',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,grain:.2,grade:.25,pos:'c',lower:false,stamp:false,hs:5.4,cs:3,ol:false,shadow:.55,dash:false,sq:1,ls:0,lh:1.15}},
   {n:'Mała żółta kursywa', s:{font:'helvI',font2:'helvI',c1:'#f2d65a',c2:'#f2d65a',glow:.1,glitch:0,grain:.25,grade:.35,pos:'c',lower:false,stamp:false,hs:3.4,cs:2.6,ol:false,shadow:.6,dash:false,sq:1,ls:0,lh:1.2}},
   {n:'Limonka szeroka', s:{font:'wide',font2:'serifR',c1:'#e6f22e',c2:'#e6f22e',glow:.35,glitch:0,grain:.3,grade:.1,pos:'tc',lower:false,stamp:false,hs:8.5,cs:3.6,shadow:.35,sq:1,ls:0,lh:1}},
@@ -911,7 +913,7 @@ $('fFile').addEventListener('change', e => { const fs = [...e.target.files]; e.t
 fdbDo('readonly', st => st.getAll()).then(async recs => { if (!recs || !recs.length) return; for (const r of recs) { try { if (await regOwnFont(r)) fdbDo('readwrite', st => st.put(r, r.k)).catch(() => {}); } catch (e) {} } renderFonts(); syncUI(); render(); thumbsSoon(); }).catch(() => {});
 
 /* colors */
-const COLORS = ['#ff8a2a','#ffd23f','#f6e27a','#f2d65a','#ffffff','#f4e6cc','#5fe3d0','#8dffb5','#ff4d4d','#e8a0ff','#9aa3ab','#000000','#1a0d05'];
+const COLORS = ['#ff8a2a','#fefe56','#ffd23f','#f6e27a','#f2d65a','#ffffff','#f4e6cc','#5fe3d0','#8dffb5','#ff4d4d','#e8a0ff','#9aa3ab','#000000','#1a0d05'];
 let cTarget = 'c1';
 $('sw').innerHTML = COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor ${c}"></button>`).join('') + '<label aria-label="Własny kolor"><input type="color" id="cpick"></label>';
 $('cseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cTarget = b.dataset.t; syncUI(); });
@@ -1121,10 +1123,10 @@ $('btime').addEventListener('input', e => { const L = bubL(true); if (L) { L.tim
 $('bcol').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bcol = b.dataset.v; changed(true); } });
 $('bst').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bst = b.dataset.v; S.bcus = null; changed(true); } });
 var bcT = 'inBg';
-const RCOLS = ['#ff8a2a','#ffd23f','#5fe3d0','#ffffff','#e5483b','#e8a0ff'];
+const RCOLS = ['#ff8a2a','#fefe56','#ffd23f','#5fe3d0','#ffffff','#e5483b','#e8a0ff'];
 $('rsw').innerHTML = RCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor aktualnego słowa ${c}"></button>`).join('');
 $('rsw').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { S.c3 = b.dataset.c; changed(true); render(); } });
-const BCOLS = ['#ffffff','#e9e9eb','#f4e6cc','#ffd23f','#ff8a2a','#e5483b','#0a84ff','#7c3aed','#5fe3d0','#262626','#1c1c1e','#000000'];
+const BCOLS = ['#ffffff','#e9e9eb','#f4e6cc','#fefe56','#ffd23f','#ff8a2a','#e5483b','#0a84ff','#7c3aed','#5fe3d0','#262626','#1c1c1e','#000000'];
 $('bsw').innerHTML = BCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor ${c}"></button>`).join('') + '<label aria-label="Własny kolor"><input type="color" id="bpick"></label><button data-c="" class="nol" aria-label="Bez obrysu">brak</button>';
 const bcCur = () => { const P = Object.assign({}, BST[S.bst] || BST.jasny, S.bcus || {}); const v = P[bcT]; return Array.isArray(v) ? v[0] : (v || ''); };
 const setBc = v => { S.bcus = Object.assign({}, S.bcus || {}, {[bcT]: v}); changed(true); };
@@ -1478,8 +1480,8 @@ function render(){ fit();
 
 /* ---------- style cards (live previews) ---------- */
 const pCard = (p,i) => `<button class="card" data-i="${i}"><canvas width="216" height="270"></canvas>${esc(p.n)}</button>`;
-$('presets').innerHTML = PRESETS.slice(0, 4).map(pCard).join('');
-$('morePresets').innerHTML = PRESETS.map((p,i) => i >= 4 && !p.film ? pCard(p, i) : '').join('');
+$('presets').innerHTML = PRESETS.slice(0, 5).map(pCard).join('');
+$('morePresets').innerHTML = PRESETS.map((p,i) => i >= 5 && !p.film ? pCard(p, i) : '').join('');
 $('moreN').textContent = PRESETS.filter((p,i) => i >= 4 && !p.film).length;
 $('filmPresets').innerHTML = PRESETS.map((p,i) => p.film ? pCard(p, i) : '').join('');
 ['presets','morePresets','filmPresets'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('.card'); if (b) applyStyle(PRESETS[+b.dataset.i].s, +b.dataset.i); }));
