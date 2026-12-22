@@ -208,6 +208,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 .fonts button{min-height:0;height:48px;font-size:17px}
 .seg.tvw{flex-wrap:nowrap}.seg.tvw button{padding:9px 9px}
 .fonts button{white-space:nowrap;text-overflow:ellipsis;font-size:15px!important}
+.pane[data-p="rolka"] .sl{min-height:34px}.pane[data-p="rolka"] .seg{margin-bottom:6px}#rsw{gap:8px;margin:0}#rsw button{width:30px;height:30px}#rsw::before{content:"Aktualne słowo";font-size:13px;width:96px;align-self:center}
 #bsw{gap:8px}#bsw button,#bsw label{width:34px;height:34px}#bsw .nol{width:auto;border-radius:17px;padding:0 10px;font-size:12px;background:var(--bg);color:var(--mute)}
 .card{width:92px}.card canvas{width:92px;height:115px}
 #strip{grid-area:auto;background:transparent;border:0;padding:2px 0}
@@ -280,7 +281,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
           <div class="fonts" id="fonts"></div>
         </div>
         <div class="sub" data-s="kolor">
-          <div class="seg" id="cseg"><button data-t="c1" class="on">Duży napis</button><button data-t="c2">Opis i datownik</button><button data-t="olc">Obrys</button><button data-t="c3">Wyróżnienie</button></div>
+          <div class="seg" id="cseg"><button data-t="c1" class="on">Duży napis</button><button data-t="c2">Opis i datownik</button><button data-t="olc">Obrys</button></div>
           <div class="sw" id="sw"></div>
         </div>
       </section>
@@ -352,6 +353,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
           <div class="seg tvw" id="rmode"></div>
           <div class="seg" id="rpos"></div>
           <div class="sl"><span>Wielkość</span><input type="range" id="rsz" min=".6" max="2.6" step=".01" aria-label="Wielkość napisów"><button id="rszV" aria-label="Wielkość"></button></div>
+          <div class="sw" id="rsw"></div>
           <div class="sl"><span>Słów naraz</span><input type="range" id="rmax" min="1" max="6" step="1" aria-label="Najwięcej słów naraz"><button id="rmaxV" aria-label="Słów naraz"></button></div>
         </div>
         <div class="sub" data-s="zapis">
@@ -948,6 +950,7 @@ function syncUI(){
   const s = slides[cur];
   $('zoom').value = s ? s.zoom : 1; document.querySelector('[data-z]').textContent = s ? Math.round(s.zoom*100) + '%' : '100%';
   document.querySelectorAll('#bst button').forEach(b => b.classList.toggle('on', b.dataset.v === S.bst && !S.bcus));
+  document.querySelectorAll('#rsw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === String(S.c3 || '').toLowerCase()));
   document.querySelectorAll('#btl button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.btail || 'gladki')));
   if (typeof bcT !== 'undefined' && document.getElementById('bsw').firstChild) { document.querySelectorAll('#bcseg button').forEach(b => b.classList.toggle('on', b.dataset.t === bcT)); const cv0 = bcCur().toLowerCase(); document.querySelectorAll('#bsw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === cv0)); $('bsw').querySelector('.nol').style.display = bcT === 'line' ? '' : 'none'; if (/^#[0-9a-f]{6}$/i.test(cv0)) $('bpick').value = cv0; }
   document.querySelectorAll('#bcol button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.bcol || 'strony')));
@@ -1034,7 +1037,10 @@ $('nextS').onclick = () => { if (cur < slides.length - 1) { cur++; sel = null; r
 $('count').onclick = () => setTab('slajdy', 'zdjecia');
 /* klawiatura: panel się zwija, podgląd zostaje nad klawiaturą */
 const isTxt = el => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|)$/.test(el.type))) && el.closest('#panel');
-function kbFit(){ const v = window.visualViewport, app = $('app'); if (v && document.body.classList.contains('kb')) { app.style.height = Math.round(v.height) + 'px'; app.style.top = Math.round(v.offsetTop) + 'px'; app.style.bottom = 'auto'; } else { app.style.height = ''; app.style.top = ''; app.style.bottom = ''; } }
+(function fillScreen(){ if (!navigator.standalone) return; const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top)'; document.body.appendChild(pr); const st = pr.offsetHeight; pr.remove();
+  const fix = () => { if (document.body.classList.contains('kb')) return; const sh = Math.max(screen.height, screen.width) === screen.height ? screen.height : screen.width; $('app').style.height = st > 0 && innerHeight < sh - 4 ? sh + 'px' : ''; $('app').style.bottom = st > 0 && innerHeight < sh - 4 ? 'auto' : ''; };
+  window.fillFix = fix; fix(); addEventListener('resize', fix); addEventListener('orientationchange', () => setTimeout(fix, 300)); })();
+function kbFit(){ const v = window.visualViewport, app = $('app'); if (v && document.body.classList.contains('kb')) { app.style.height = Math.round(v.height) + 'px'; app.style.top = Math.round(v.offsetTop) + 'px'; app.style.bottom = 'auto'; } else { app.style.height = ''; app.style.top = ''; app.style.bottom = ''; window.fillFix?.(); } }
 document.addEventListener('focusin', e => { if (isTxt(e.target)) { document.body.classList.add('kb'); kbFit(); setTimeout(() => { kbFit(); e.target.scrollIntoView({block: 'nearest'}); }, 350); } });
 document.addEventListener('focusout', e => { if (isTxt(e.target)) setTimeout(() => { if (!isTxt(document.activeElement)) { document.body.classList.remove('kb'); kbFit(); window.scrollTo(0, 0); } }, 120); });
 window.visualViewport?.addEventListener('resize', kbFit); window.visualViewport?.addEventListener('scroll', kbFit);
@@ -1119,6 +1125,9 @@ $('bcol').addEventListener('click', e => { const b = e.target.closest('[data-v]'
 $('bst').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bst = b.dataset.v; S.bcus = null; changed(true); } });
 $('btl').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.btail = b.dataset.v; changed(true); } });
 var bcT = 'inBg';
+const RCOLS = ['#ff8a2a','#ffd23f','#5fe3d0','#ffffff','#e5483b','#e8a0ff'];
+$('rsw').innerHTML = RCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor aktualnego słowa ${c}"></button>`).join('');
+$('rsw').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { S.c3 = b.dataset.c; changed(true); render(); } });
 const BCOLS = ['#ffffff','#e9e9eb','#f4e6cc','#ffd23f','#ff8a2a','#e5483b','#0a84ff','#7c3aed','#5fe3d0','#262626','#1c1c1e','#000000'];
 $('bsw').innerHTML = BCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor ${c}"></button>`).join('') + '<label aria-label="Własny kolor"><input type="color" id="bpick"></label><button data-c="" class="nol" aria-label="Bez obrysu">brak</button>';
 const bcCur = () => { const P = Object.assign({}, BST[S.bst] || BST.jasny, S.bcus || {}); const v = P[bcT]; return Array.isArray(v) ? v[0] : (v || ''); };
@@ -1379,7 +1388,8 @@ function drawBubbles(c, L, M, W, top, st){
     if (P.line) { c.lineWidth = fs*.09; c.strokeStyle = P.line; c.stroke(); }
     if (kan) { const X = tail === 'r' ? x + it.w : x, Y = y + it.h, d = tail === 'r' ? 1 : -1;
       c.beginPath(); c.moveTo(X - d*r*1.05, Y); c.lineTo(X + d*r*.42, Y + r*.42); c.lineTo(X, Y - r*.95); c.closePath();
-      c.fillStyle = bg; c.fill(); c.lineJoin = 'miter'; c.lineWidth = P.line ? fs*.09 : fs*.05; c.strokeStyle = P.line || 'rgba(0,0,0,.28)'; c.stroke(); }
+      c.fillStyle = bg; c.fill(); c.lineJoin = 'miter'; c.lineWidth = P.line ? fs*.09 : fs*.05; c.strokeStyle = P.line || 'rgba(0,0,0,.28)'; c.stroke();
+      c.beginPath(); c.moveTo(X - d*r*1.55, Y - r*.12); c.lineTo(X - d*r*.12, Y - r*1.4); c.lineWidth = P.line ? fs*.07 : fs*.04; c.stroke(); }
     c.fillStyle = out ? P.outFg : P.inFg; c.textAlign = 'left';
     it.lines.forEach((l,j) => c.fillText(l, x + px, y + py + j*lh + fs*.06));
     y += it.h;
