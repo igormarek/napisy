@@ -391,6 +391,8 @@ const FONTS = {
   helvI:  {g:'Groteski', n:'Helvetica kursywa', f:'"Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif', w:500, i:1},
   helvIB: {g:'Groteski', n:'Helvetica kursywa pogrubiona', f:'"Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif', w:600, i:1},
   interBI:{g:'Groteski', n:'Gruba kursywa (napisy z rolek)', f:'"Inter Tight", "Helvetica Neue", sans-serif', w:700, i:1},
+  interSB:{g:'Groteski', n:'Kursywa filmowa', f:'"Inter Tight", "Helvetica Neue", sans-serif', w:600, i:1},
+  inter5: {g:'Groteski', n:'Prosta, lata 70.', f:'"Inter Tight", "Helvetica Neue", sans-serif', w:500},
   thin:   {g:'Groteski', n:'Cienka groteska', f:'Outfit, "Helvetica Neue", sans-serif', w:300},
   heavy:  {g:'Groteski', n:'Bardzo gruba groteska', f:'"Inter Tight", "Helvetica Neue", sans-serif', w:800},
   path:   {g:'Groteski', n:'Wąska wysoka (napisy filmowe)', f:'"Pathway Gothic One", "Arial Narrow", sans-serif', w:400},
@@ -435,6 +437,8 @@ const FONTS = {
   seg:    {g:'Maszyny i terminale', n:'Datownik (tylko cyfry)', f:'DSEG7, monospace', w:400}
 };
 const PRESETS = [
+  {n:'Napis z filmu', s:{font:'interSB',font2:'interSB',c1:'#f6e27a',c2:'#f6e27a',glow:0,glitch:0,pos:'bc',lower:false,stamp:false,hs:10,cs:4,ol:true,olc:'#1b1406',olw:.033,shadow:.7,dash:true,sq:1,ls:0,lh:1.08,bst:'retro'}},
+  {n:'Prosty tytuł', s:{font:'inter5',font2:'inter5',c1:'#f7ecd8',c2:'#f7ecd8',glow:0,glitch:0,pos:'bl',lower:true,stamp:false,hs:14,cs:4.5,ol:false,shadow:.8,dash:false,sq:1,ls:-.05,lh:.92,bst:'retro'}},
   {n:'Żółta kursywa, dialog', s:{font:'helvIB',font2:'helvI',c1:'#f6e27a',c2:'#f6e27a',glow:.1,glitch:0,grain:.25,grade:.3,pos:'c',lower:false,stamp:false,hs:6.4,cs:3.4,ol:true,olc:'#1b1406',olw:.035,shadow:.7,dash:true,sq:1,ls:0,lh:1.15}},
   {n:'Ciężki biały plakat', s:{font:'heavy',font2:'helvb',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,grain:.2,grade:.3,pos:'c',lower:true,stamp:false,hs:15,cs:5,ol:false,shadow:.75,dash:false,sq:1,ls:-.05,lh:.82}},
   {n:'Wąska biała, napisy filmowe', s:{font:'path',font2:'helv',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,grain:.25,grade:.3,pos:'tc',lower:false,stamp:false,hs:8,cs:3.2,ol:false,shadow:.6,dash:true,sq:1,ls:0,lh:1.1}},
@@ -710,11 +714,11 @@ function drawTex(c, W, H, st, i){
 }
 function drawTear(c, W, H, st, i){ if (!(st.tTear > 0)) return; c.drawImage(texLayer('tear', 0, W, H, sd(st, i, 7), (st.tSide || 'b') + ':' + Math.round(st.tTear * 20) / 20), 0, 0, W, H); }
 
-const cleanSt = st => { st = Object.assign({}, st); delete st.safe; delete st.win; delete st.bars; TEXK.forEach(k => delete st[k]); ['grade','v4', ...TEXV].forEach(k => delete st[k]); return st; };
+const cleanSt = st => { st = Object.assign({}, st); delete st.safe; delete st.win; delete st.bars; TEXK.forEach(k => delete st[k]); ['grade','v4','v5', ...TEXV].forEach(k => delete st[k]); return st; };
 PRESETS.forEach(p => { delete p.s.grain; delete p.s.grade; });
 let S = Object.assign({fmt:'1350', stampTxt:today(), num:false, preset:0}, PRESETS[0].s);
-try { const saved = JSON.parse(localStorage.getItem('retroNapisyStyl3') || localStorage.getItem('retroNapisyStyl2') || 'null'); if (saved) { Object.assign(S, saved); if (!saved.v4) { S.preset = 0; Object.assign(S, PRESETS[0].s); } } } catch (e) {}
-Object.keys(TEXDEF).forEach(k => { if (S[k] === undefined || !S.v4) S[k] = TEXDEF[k]; }); delete S.grade; S.v4 = 1; if (!['1350','1920'].includes(String(S.fmt))) S.fmt = '1350'; S.tOvl = 0; S.tEdge = 0; S.tTear = 0; S.tFold = 0; if ((S.tStainV | 0) < 2) S.tStainV = 2;
+try { const saved = JSON.parse(localStorage.getItem('retroNapisyStyl3') || localStorage.getItem('retroNapisyStyl2') || 'null'); if (saved) { Object.assign(S, saved); if (!saved.v4) { S.preset = 0; Object.assign(S, PRESETS[0].s); } else if (!saved.v5 && typeof saved.preset === 'number' && saved.preset >= 0) S.preset = saved.preset + 2; } } catch (e) {}
+Object.keys(TEXDEF).forEach(k => { if (S[k] === undefined || !S.v4) S[k] = TEXDEF[k]; }); delete S.grade; S.v4 = 1; S.v5 = 1; if (!['1350','1920'].includes(String(S.fmt))) S.fmt = '1350'; S.tOvl = 0; S.tEdge = 0; S.tTear = 0; S.tFold = 0; if ((S.tStainV | 0) < 2) S.tStainV = 2;
 let ref = Object.assign({}, PRESETS[typeof S.preset === 'number' && PRESETS[S.preset] ? S.preset : 0].s);
 let slides = [], cur = 0, tab = 'tekst', downloads = null, plain = false;
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -1480,9 +1484,9 @@ function render(){ fit();
 
 /* ---------- style cards (live previews) ---------- */
 const pCard = (p,i) => `<button class="card" data-i="${i}"><canvas width="216" height="270"></canvas>${esc(p.n)}</button>`;
-$('presets').innerHTML = PRESETS.slice(0, 5).map(pCard).join('');
-$('morePresets').innerHTML = PRESETS.map((p,i) => i >= 5 && !p.film ? pCard(p, i) : '').join('');
-$('moreN').textContent = PRESETS.filter((p,i) => i >= 4 && !p.film).length;
+$('presets').innerHTML = PRESETS.slice(0, 7).map(pCard).join('');
+$('morePresets').innerHTML = PRESETS.map((p,i) => i >= 7 && !p.film ? pCard(p, i) : '').join('');
+$('moreN').textContent = PRESETS.filter((p,i) => i >= 7 && !p.film).length;
 $('filmPresets').innerHTML = PRESETS.map((p,i) => p.film ? pCard(p, i) : '').join('');
 ['presets','morePresets','filmPresets'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('.card'); if (b) applyStyle(PRESETS[+b.dataset.i].s, +b.dataset.i); }));
 let tt = 0;
