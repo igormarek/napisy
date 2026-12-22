@@ -178,6 +178,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 .rph{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.rw{background:var(--bg);border:1px solid var(--line);border-radius:7px;color:inherit;font-size:16px;padding:5px 6px;min-width:0;width:auto}.rw:focus{border-color:var(--acc);outline:none}#rwords{max-height:34vh;overflow-y:auto;margin-bottom:8px}.seg.tvw{display:flex;flex-wrap:wrap}body.reel #empty{display:none!important}
 
 /* --- układ jak w Lightroomie --- */
+#app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto}
 #top{gap:2px;padding:calc(var(--st) + 4px) 8px 4px}
 #top .ib{width:40px;height:40px}
 #top .ib.sm{width:30px}
@@ -309,11 +310,12 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
           <span class="lbl">Kolory</span>
           <div class="seg" id="bst"><button data-v="jasny">jasny</button><button data-v="ciemny">ciemny</button><button data-v="retro">retro</button><button data-v="mono">czarno-biały</button></div>
           <span class="lbl">Układ</span>
-          <div class="seg" id="bcol"><button data-v="strony">po dwóch stronach</button><button data-v="lewo">jedna pod drugą</button><button data-v="srodek">na środku</button></div>
+          <div class="seg" id="bcol"><button data-v="strony">dwie strony</button><button data-v="lewo">po lewej</button><button data-v="prawo">po prawej</button><button data-v="srodek">na środku</button></div>
         </div>
         <div class="sub" data-s="miejsce">
           <div class="seg" id="bpos"><button data-v="tc">góra</button><button data-v="c">środek</button><button data-v="bc">dół</button></div>
           <div class="sl"><span>Wielkość</span><input type="range" id="r_bsz" data-k="bsz" min="2.4" max="6" step="0.1" aria-label="Wielkość dymków"><button data-r="bsz" aria-label="Przywróć wielkość dymków"></button></div>
+          <div class="sl"><span>Odstęp</span><input type="range" id="r_bspr" data-k="bspr" min=".3" max="1" step="0.01" aria-label="Odstęp dymków"><button data-r="bspr" aria-label="Przywróć odstęp dymków"></button></div>
           <input type="text" id="btime" placeholder="napis nad rozmową, np. dziś, 23:41" aria-label="Napis nad rozmową">
         </div>
       </section>
@@ -465,7 +467,7 @@ const PRESETS = [
 const POS = [['tl','↖'],['tc','↑'],['',''],['',''],['c','•'],['',''],['bl','↙'],['bc','↓'],['br','↘']];
 
 const today = () => { const d = new Date(); return "'" + String(d.getFullYear()).slice(2) + ' ' + String(d.getMonth()+1).padStart(2,'0') + ' ' + String(d.getDate()).padStart(2,'0'); };
-const BASE = {upper:false, c3:'#ff7a2f', bst:'jasny', bsz:4.2, ol:false, olc:'#000000', olw:.09, shadow:0, dash:false, sq:1, ls:0, lh:1.08, glitch:0};
+const BASE = {upper:false, c3:'#ff7a2f', bst:'jasny', bsz:4.2, bspr:1, ol:false, olc:'#000000', olw:.09, shadow:0, dash:false, sq:1, ls:0, lh:1.08, glitch:0};
 PRESETS.forEach(p => p.s = Object.assign({}, BASE, p.s));
 /* ---------- faktury starego zdjęcia (tylko ręcznie, domyślnie wyłączone) ---------- */
 const TEXUI = [
@@ -759,8 +761,8 @@ $('tog1').innerHTML = ['ol','upper','lower','dash'].map(tgH).join('');
 $('tog2').innerHTML = ['stamp','num','bars'].map(tgH).join('') + '<input type="text" id="stampTxt" aria-label="Tekst datownika" placeholder="tekst datownika" style="margin-top:6px">';
 $('tog3').innerHTML = tgH('safe');
 $('crop').innerHTML = `<div class="sl"><span>Przybliżenie</span><button data-z="1" aria-label="Przywróć przybliżenie"></button><input type="range" id="zoom" min="1" max="2.5" step="0.01" aria-label="Przybliżenie"></div>`;
-const RANGES = [...FX, ...TEX, ...LAY, ['bsz','Wielkość dymków',2.4,6,.1]];
-const fmtVal = ([k,,mi,ma], v) => k === 'bsz' ? v.toFixed(1) : k === 'sq' || k === 'lh' ? Math.round(v*100) + '%' : k === 'ls' ? (v*100).toFixed(1) : k === 'hs' || k === 'cs' ? v.toFixed(1) : Math.round((v-mi)/(ma-mi)*100);
+const RANGES = [...FX, ...TEX, ...LAY, ['bsz','Wielkość dymków',2.4,6,.1], ['bspr','Odstęp dymków',.3,1,.01]];
+const fmtVal = ([k,,mi,ma], v) => k === 'bspr' ? Math.round(v*100) + '%' : k === 'bsz' ? v.toFixed(1) : k === 'sq' || k === 'lh' ? Math.round(v*100) + '%' : k === 'ls' ? (v*100).toFixed(1) : k === 'hs' || k === 'cs' ? v.toFixed(1) : Math.round((v-mi)/(ma-mi)*100);
 document.addEventListener('input', e => {
   const k = e.target.dataset?.k; if (!k) return;
   S[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; changed(TEXK.includes(k));
@@ -1024,7 +1026,7 @@ $('nextS').onclick = () => { if (cur < slides.length - 1) { cur++; sel = null; r
 $('count').onclick = () => setTab('slajdy', 'zdjecia');
 /* klawiatura: panel się zwija, podgląd zostaje nad klawiaturą */
 const isTxt = el => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|)$/.test(el.type))) && el.closest('#panel');
-function kbFit(){ const v = window.visualViewport, app = $('app'); if (v && document.body.classList.contains('kb')) { app.style.height = v.height + 'px'; app.style.transform = `translateY(${v.offsetTop}px)`; } else { app.style.height = ''; app.style.transform = ''; } }
+function kbFit(){ const v = window.visualViewport, app = $('app'); if (v && document.body.classList.contains('kb')) { app.style.height = Math.round(v.height) + 'px'; app.style.top = Math.round(v.offsetTop) + 'px'; app.style.bottom = 'auto'; } else { app.style.height = ''; app.style.top = ''; app.style.bottom = ''; } }
 document.addEventListener('focusin', e => { if (isTxt(e.target)) { document.body.classList.add('kb'); kbFit(); setTimeout(() => { kbFit(); e.target.scrollIntoView({block: 'nearest'}); }, 350); } });
 document.addEventListener('focusout', e => { if (isTxt(e.target)) setTimeout(() => { if (!isTxt(document.activeElement)) { document.body.classList.remove('kb'); kbFit(); window.scrollTo(0, 0); } }, 120); });
 window.visualViewport?.addEventListener('resize', kbFit); window.visualViewport?.addEventListener('scroll', kbFit);
@@ -1267,7 +1269,6 @@ const end = e => { $('ghost').classList.remove('on'); if (ghostOn) { ghostOn = f
     else if (tap && g.wasSel) openEd(g.L);
   }
   else if (tab === 'kadr' && !document.body.classList.contains('fs')) { if (g.moved) histSoon(); }
-  else if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
   else if (tap && sel) select(null);
   else if (tap && document.body.classList.contains('fs')) newAndEdit();
   g = null;
@@ -1332,7 +1333,7 @@ function bubMeasure(c, L, W, st){
   const list = L.items.filter(b => b.text.trim());
   const items = list.map((b,i) => { const lines = wrap(c, b.text.trim(), maxW - 2*px); const w = Math.max(...lines.map(l => c.measureText(l).width)) + 2*px, h = lines.length*lh + 2*py; const col = st.bcol && st.bcol !== 'strony'; const last = i === list.length-1 || list[i+1].out !== b.out; const gapA = i === 0 ? 0 : col ? fs*.35 : (list[i-1].out !== b.out ? fs*.7 : fs*.22); return {b, lines, w, h, last, gapA}; });
   const metaH = L.time && L.time.trim() ? fs * 1.9 : 0;
-  return {fs, lh, px, py, items, metaH, h: metaH + items.reduce((a,it) => a + it.h + it.gapA, 0)};
+  return {fs, lh, px, py, items, metaH, maxW: items.reduce((a,it) => Math.max(a, it.w), 0), h: metaH + items.reduce((a,it) => a + it.h + it.gapA, 0)};
 }
 function drawBubbles(c, L, M, W, top, st){
   if (!M.items.length && !M.metaH) return;
@@ -1342,12 +1343,13 @@ function drawBubbles(c, L, M, W, top, st){
   if (M.metaH) { c.font = `500 ${fs*.72}px "Helvetica Neue", Helvetica, "Inter Tight", sans-serif`; c.textAlign = 'center'; c.fillStyle = P.meta; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = fs*.3; c.fillText(L.time.trim(), W/2 + off, y); c.shadowBlur = 0; c.shadowColor = 'transparent'; y += M.metaH; }
   c.font = `400 ${fs}px "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif`;
   M.items.forEach(it => {
-    y += it.gapA; const out = it.b.out, bc = st.bcol || 'strony', x = (bc === 'lewo' ? m : bc === 'srodek' ? (W - it.w)/2 : out ? W - m - it.w : m) + off;
+    y += it.gapA; const out = it.b.out, bc = st.bcol || 'strony', sp = st.bspr ?? 1, A = Math.max(M.maxW || 0, (W - 2*m) * sp), x = (bc === 'lewo' ? m : bc === 'prawo' ? W - m - it.w : bc === 'srodek' ? (W - it.w)/2 : out ? (W + A)/2 - it.w : (W - A)/2) + off;
     let bg = out ? P.outBg : P.inBg;
     if (Array.isArray(bg)) { const gr = c.createLinearGradient(0, y, 0, y + it.h); gr.addColorStop(0, bg[0]); gr.addColorStop(1, bg[1]); bg = gr; }
     c.beginPath(); c.roundRect(x, y, it.w, it.h, r);
-    if (it.last && bc !== 'srodek') { const tr = bc === 'strony' && out, ty = y + it.h, tx = tr ? x + it.w : x, d = tr ? 1 : -1;
-      c.moveTo(tx - d*r*.9, ty); c.quadraticCurveTo(tx + d*r*.05, ty, tx + d*r*.35, ty + r*.05); c.quadraticCurveTo(tx - d*r*.05, ty - r*.25, tx - d*r*.05, ty - r*.8); c.lineTo(tx - d*r*.9, ty); }
+    if (it.last && bc !== 'srodek') { const tr = (bc === 'strony' && out) || bc === 'prawo', ty = y + it.h, tx = tr ? x + it.w : x, d = tr ? 1 : -1;
+      if (d < 0) { c.moveTo(tx - d*r*.9, ty); c.quadraticCurveTo(tx + d*r*.05, ty, tx + d*r*.35, ty + r*.05); c.quadraticCurveTo(tx - d*r*.05, ty - r*.25, tx - d*r*.05, ty - r*.8); c.lineTo(tx - d*r*.9, ty); }
+      else { c.moveTo(tx - d*r*.9, ty); c.lineTo(tx - d*r*.05, ty - r*.8); c.quadraticCurveTo(tx - d*r*.05, ty - r*.25, tx + d*r*.35, ty + r*.05); c.quadraticCurveTo(tx + d*r*.05, ty, tx - d*r*.9, ty); } }
     c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = fs*.5; c.shadowOffsetY = fs*.12; c.fillStyle = bg; c.fill(); c.shadowColor = 'transparent'; c.shadowOffsetY = 0;
     if (P.line) { c.lineWidth = fs*.09; c.strokeStyle = P.line; c.stroke(); }
     c.fillStyle = out ? P.outFg : P.inFg; c.textAlign = 'left';
