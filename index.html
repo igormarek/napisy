@@ -28,7 +28,7 @@ button:disabled{opacity:.35;cursor:default}
 input[type=text],textarea{width:100%;font:16px/1.4 "Inter Tight",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 textarea{resize:none}
 #app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "stage" "strip" "side"}
-#top{grid-area:top;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 6px) 10px 6px;background:var(--bar);border-bottom:1px solid var(--line)}
+#top{grid-area:top;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 6px) 10px 6px;background:var(--bar);border-bottom:1px solid var(--line)}
 #top .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 #top .ib svg{width:22px;height:22px}
 #count{flex:1;text-align:center;font-size:14px;color:var(--mute)}
