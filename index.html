@@ -152,6 +152,7 @@ body.dragging #fsbar{opacity:0}
 .bub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:start;margin-bottom:8px}
 .bub .side{height:44px;padding:0 10px;border-radius:10px;background:var(--bg);font-size:12px;color:var(--mute);white-space:nowrap}
 .bub .side.out{color:var(--tq)}
+.bub .from{width:96px;height:44px;padding:0 10px;font-size:14px}
 .bub textarea{min-height:44px;padding:10px;font-size:16px}
 .bub .x{width:36px;height:44px;border-radius:10px;background:var(--bg);color:#e98;font-size:18px}
 .row>*{flex:1 1 auto}
@@ -320,7 +321,7 @@ body.editing .card .ed{display:none}
           <div class="row"><button class="btn" id="addIn">+ od kogoś</button><button class="btn" id="addOut">+ ode mnie</button></div>
         </div>
         <div class="sub" data-s="wyglad">
-          <div class="seg" id="bst"><button data-v="jasny">jasny</button><button data-v="ciemny">ciemny</button><button data-v="retro">retro</button><button data-v="mono">czarno-biały</button></div>
+          <div class="seg" id="bst"><button data-v="jasny">jasny</button><button data-v="ciemny">ciemny</button><button data-v="retro">retro</button><button data-v="mono">czarno-biały</button><button data-v="powiad">powiadomienie</button></div>
           <span class="lbl">Układ</span>
           <div class="seg" id="bcol"><button data-v="strony">dwie strony</button><button data-v="lewo">po lewej</button><button data-v="prawo">po prawej</button><button data-v="srodek">na środku</button></div>
         </div>
@@ -1125,8 +1126,10 @@ $('allBtn').onclick = () => { const s = slides[cur], L = getL(sel); if (!s || !L
 function bubL(create){ const s = slides[cur]; if (!s) return null; let L = s.layers.find(x => x.t === 'bub'); if (!L && create) { L = {id:rid(), t:'bub', items:[], time:'', bpos:'c', auto:true, x:.5, y:.5, k:1}; s.layers.push(L); } return L; }
 function renderBubs(){
   const s = slides[cur], L = bubL(false), list = L ? L.items : [];
-  $('bubs').innerHTML = list.map((b,i) => `<div class="bub"><button class="side${b.out?' out':''}" data-side="${i}">${b.out ? 'ode mnie' : 'od kogoś'}</button><textarea rows="1" data-bt="${i}" aria-label="Treść wiadomości ${i+1}">${esc(b.text)}</textarea><button class="x" data-bx="${i}" aria-label="Usuń wiadomość ${i+1}">×</button></div>`).join('') ;
+  const ntf = S.bst === 'powiad';
+  $('bubs').innerHTML = list.map((b,i) => `<div class="bub">${ntf ? `<input type="text" class="from" data-bf="${i}" value="${esc(b.from || '')}" placeholder="od kogo" aria-label="Nadawca powiadomienia ${i+1}">` : `<button class="side${b.out?' out':''}" data-side="${i}">${b.out ? 'ode mnie' : 'od kogoś'}</button>`}<textarea rows="1" data-bt="${i}" aria-label="Treść wiadomości ${i+1}">${esc(b.text)}</textarea><button class="x" data-bx="${i}" aria-label="Usuń wiadomość ${i+1}">×</button></div>`).join('') ;
   $('bubs').querySelectorAll('textarea').forEach(fitTA);
+  $('addIn').textContent = ntf ? '+ powiadomienie' : '+ od kogoś'; $('addOut').style.display = ntf ? 'none' : '';
   $('btime').value = L ? L.time || '' : '';
   ['addIn','addOut','btime'].forEach(k => $(k).disabled = !s);
   document.querySelectorAll('#bpos button').forEach(b => b.classList.toggle('on', L && L.auto && b.dataset.v === L.bpos));
@@ -1135,13 +1138,13 @@ const bubChanged = () => { render(); histSoon(); snap(); };
 const addBub = out => { const L = bubL(true); if (!L) return; L.items.push({out, text:''}); sel = L.id; renderBubs(); bubChanged(); const t = [...$('bubs').querySelectorAll('textarea')].pop(); t && t.focus(); };
 $('addIn').onclick = () => addBub(false);
 $('addOut').onclick = () => addBub(true);
-$('bubs').addEventListener('input', e => { const i = e.target.dataset.bt; const L = bubL(false); if (i === undefined || !L) return; L.items[+i].text = e.target.value; fitTA(e.target); bubChanged(); });
+$('bubs').addEventListener('input', e => { if (e.target.dataset.bf !== undefined) { const L = bubL(false); if (L) { L.items[+e.target.dataset.bf].from = e.target.value; bubChanged(); } return; } const i = e.target.dataset.bt; const L = bubL(false); if (i === undefined || !L) return; L.items[+i].text = e.target.value; fitTA(e.target); bubChanged(); });
 $('bubs').addEventListener('click', e => { const L = bubL(false); if (!L) return; const sd = e.target.closest('[data-side]'), x = e.target.closest('[data-bx]');
   if (sd) { const b = L.items[+sd.dataset.side]; b.out = !b.out; renderBubs(); bubChanged(); }
   if (x) { L.items.splice(+x.dataset.bx, 1); if (!L.items.length && !L.time) { slides[cur].layers = slides[cur].layers.filter(y => y !== L); if (sel === L.id) sel = null; } renderBubs(); bubChanged(); } });
 $('btime').addEventListener('input', e => { const L = bubL(true); if (L) { L.time = e.target.value; bubChanged(); } });
 $('bcol').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bcol = b.dataset.v; changed(true); } });
-$('bst').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bst = b.dataset.v; S.bcus = null; changed(true); } });
+$('bst').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bst = b.dataset.v; S.bcus = null; changed(true); renderBubs(); } });
 var bcT = 'inBg';
 const RCOLS = ['#ff8a2a','#fefe56','#ffd23f','#5fe3d0','#ffffff','#e5483b','#e8a0ff'];
 $('rsw').innerHTML = RCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor aktualnego słowa ${c}"></button>`).join('');
@@ -1373,11 +1376,40 @@ const BST = {
 };
 function bubMeasure(c, L, W, st){
   const fs = W * (st.bsz || 4.2) / 100 * (L.k || 1), lh = fs * 1.28, px = fs * .75, py = fs * .5, maxW = W * .66;
+  if (st.bst === 'powiad') { const nf = NTF_F, pad = fs * .95, cw = W * .86 * Math.min(1, .72 + .28 * (st.bspr ?? 1)), nlh = fs * 1.3, headH = fs * 1.3, gap = fs * .75;
+    c.font = `400 ${fs}px ${nf}`; c.letterSpacing = '0px';
+    const items = L.items.filter(b => b.text.trim()).map((b,i) => { const lines = wrap(c, b.text.trim(), cw - 2*pad); return {b, lines, w: cw, h: pad*.85 + headH + gap + lines.length*nlh + pad*.8, gapA: i ? fs*.45 : 0, ntf: {pad, nlh, headH, gap}}; });
+    return {fs, lh: nlh, px: pad, py: pad, items, metaH: 0, maxW: cw, h: items.reduce((a,it) => a + it.h + it.gapA, 0)}; }
   c.font = `400 ${fs}px "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif`; c.letterSpacing = '0px';
   const list = L.items.filter(b => b.text.trim());
   const items = list.map((b,i) => { const lines = wrap(c, b.text.trim(), maxW - 2*px); const w = Math.max(...lines.map(l => c.measureText(l).width)) + 2*px, h = lines.length*lh + 2*py; const col = st.bcol && st.bcol !== 'strony'; const last = i === list.length-1 || list[i+1].out !== b.out; const gapA = i === 0 ? 0 : col ? fs*.35 : (list[i-1].out !== b.out ? fs*.7 : fs*.22); return {b, lines, w, h, last, gapA}; });
   const metaH = L.time && L.time.trim() ? fs * 1.9 : 0;
   return {fs, lh, px, py, items, metaH, maxW: items.reduce((a,it) => Math.max(a, it.w), 0), h: metaH + items.reduce((a,it) => a + it.h + it.gapA, 0)};
+}
+const NTF_F = '-apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, "Inter Tight", sans-serif';
+function drawNotifs(c, L, M, W, top, st){
+  /* powiadomienie z iPhone'a: matowa szyba z rozmytym zdjęciem, zielona ikonka Wiadomości, nadawca, czas, treść */
+  const fs = M.fs, nf = NTF_F, off = (L.x - .5) * W, when = (L.time || '').trim() || 'teraz';
+  let y = top; c.save(); c.textBaseline = 'alphabetic';
+  M.items.forEach(it => { y += it.gapA; const {pad, nlh, headH, gap} = it.ntf, w = it.w, h = it.h, x = (W - w) / 2 + off, r = fs * .8;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = fs * 1.2; c.shadowOffsetY = fs * .2; c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = 'rgba(255,255,255,.01)'; c.fill(); c.restore();
+    c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip();
+    const T = c.getTransform(); if ('filter' in c && T.b === 0 && T.c === 0) { try { const sx = T.a * x + T.e, sy = T.d * y + T.f, sw = T.a * w, sh = T.d * h, b = fs * .9 * T.a; const tmp = document.createElement('canvas'); tmp.width = Math.max(1, Math.round(sw + 4*b)); tmp.height = Math.max(1, Math.round(sh + 4*b)); const tc = tmp.getContext('2d'); tc.drawImage(c.canvas, sx - 2*b, sy - 2*b, tmp.width, tmp.height, 0, 0, tmp.width, tmp.height); c.setTransform(1,0,0,1,0,0); c.filter = `blur(${b}px)`; c.drawImage(tmp, sx - 2*b, sy - 2*b); c.filter = 'none'; c.setTransform(T); } catch (e) {} }
+    c.fillStyle = 'rgba(246,246,248,.72)'; c.fillRect(x, y, w, h); c.restore();
+    const ic = fs * 1.2, ix = x + pad, iy = y + pad * .85 + (headH - ic) / 2;
+    const g = c.createLinearGradient(0, iy, 0, iy + ic); g.addColorStop(0, '#6cf07f'); g.addColorStop(1, '#2fc44a');
+    c.beginPath(); c.roundRect(ix, iy, ic, ic, ic * .24); c.fillStyle = g; c.fill();
+    const bx = ix + ic/2, by = iy + ic * .47; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(bx, by, ic * .32, ic * .26, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.moveTo(bx - ic * .2, by + ic * .14); c.quadraticCurveTo(bx - ic * .24, by + ic * .3, bx - ic * .32, by + ic * .33); c.quadraticCurveTo(bx - ic * .08, by + ic * .3, bx - ic * .02, by + ic * .2); c.closePath(); c.fill();
+    const hb = y + pad * .85 + headH * .72;
+    c.font = `400 ${fs * .8}px ${nf}`; c.textAlign = 'right'; c.fillStyle = 'rgba(60,60,67,.62)'; c.fillText(when, x + w - pad, hb);
+    const tw = c.measureText(when).width; c.font = `600 ${fs * .98}px ${nf}`; c.textAlign = 'left'; c.fillStyle = '#111';
+    let nm = (it.b.from || '').trim() || 'Wiadomości'; const room = w - 2*pad - ic - fs * .6 - tw - fs * .6; while (nm.length > 1 && c.measureText(nm).width > room) nm = nm.slice(0, -2) + '…';
+    c.fillText(nm, ix + ic + fs * .6, hb);
+    c.font = `400 ${fs}px ${nf}`; c.fillStyle = 'rgba(28,28,30,.92)';
+    it.lines.forEach((l, j) => c.fillText(l, x + pad, y + pad * .85 + headH + gap + j * nlh + fs * .95));
+    y += h; });
+  c.restore();
 }
 function bubPath(c, x, y, w, h, r, tail){
   /* jeden kontur: zaokrąglony prostokąt + ogonek, bez nakładania się ścieżek (brak dziur i przecięć obrysu) */
@@ -1391,6 +1423,7 @@ function bubPath(c, x, y, w, h, r, tail){
 }
 function drawBubbles(c, L, M, W, top, st){
   if (!M.items.length && !M.metaH) return;
+  if (st.bst === 'powiad') return drawNotifs(c, L, M, W, top, st);
   const P = Object.assign({}, BST[st.bst] || BST.jasny, st.bcus || {}), {fs, lh, px, py} = M, r = fs * .95, m = W * .06, off = (L.x - .5) * W;
   let y = top;
   c.save(); c.textBaseline = 'top';
