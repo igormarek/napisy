@@ -170,6 +170,15 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
 .chip{background:var(--bg);border:1px solid var(--line);color:var(--ink,#eee);border-radius:999px;padding:6px 12px;font-size:12px}
 .txg{margin-bottom:6px}.txg .seg{margin:-2px 0 10px;font-size:12px}
 .seg.ovl{flex-wrap:wrap;display:flex}.seg.ovl span{opacity:.6;margin-left:2px}
+#edBar{position:absolute;z-index:6;left:50%;top:10px;transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:6px 6px 6px 12px;background:rgba(18,32,34,.94);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.45);max-width:calc(100% - 16px);white-space:nowrap;font-size:13px}
+body.editing #edBar{display:flex}
+#edBar .nm{overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--mute)}#edBar .nm b{color:var(--ink);font-weight:600}
+#edBar button{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);color:var(--ink)}
+#edBar #edSave{background:var(--acc);color:#1a1006}
+.card .ed{display:none;font-size:11px;color:var(--acc);min-height:24px;font-weight:600}
+.card.on .ed{display:inline-block}
+body.editing .card .ed{display:none}
+.card .acts{display:flex;justify-content:center;gap:4px}
 #ask{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}#ask.on{display:flex}#ask .box{background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(300px,100%);text-align:center}#ask p{margin:0 0 14px;font-size:16px;font-weight:600}#ask .row{display:flex;gap:8px}#ask .btn{flex:1}#askYes{background:#e5483b;color:#fff}
 #galWrap{position:fixed;inset:0;z-index:60;background:rgba(5,12,11,.96);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);gap:10px}#galWrap.on{display:flex}#galWrap p{margin:0;color:var(--mute);font-size:13px;text-align:center}#gal{flex:1;overflow-y:auto;display:grid;gap:10px}#gal img{width:100%;border-radius:8px;display:block;-webkit-touch-callout:default}
 .txg .seg{display:flex;flex-wrap:wrap}
@@ -238,6 +247,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--mute
     <button class="pill" id="exp">Zapisz</button>
   </header>
   <div id="stage">
+    <div id="edBar" role="region" aria-label="Edycja stylu"><span class="nm">Edycja: <b id="edName"></b></span><button id="edReset" hidden>Przywróć</button><button id="edCancel">Anuluj</button><button id="edSave">Zapisz</button></div>
     <img id="ghost" alt="" aria-hidden="true"><canvas id="cv" width="1080" height="1350"></canvas>
     <div id="tag">bez napisów</div>
     <div id="trash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>
@@ -716,6 +726,9 @@ function drawTear(c, W, H, st, i){ if (!(st.tTear > 0)) return; c.drawImage(texL
 
 const cleanSt = st => { st = Object.assign({}, st); delete st.safe; delete st.win; delete st.bars; TEXK.forEach(k => delete st[k]); ['grade','v4','v5', ...TEXV].forEach(k => delete st[k]); return st; };
 PRESETS.forEach(p => { delete p.s.grain; delete p.s.grade; });
+const PORIG = PRESETS.map(p => JSON.stringify(p.s));
+let pEdits = {}; try { pEdits = JSON.parse(localStorage.getItem('retroNapisyEdyty') || '{}') || {}; } catch (e) {}
+PRESETS.forEach(p => { if (pEdits[p.n]) p.s = Object.assign({}, BASE, pEdits[p.n]); });
 let S = Object.assign({fmt:'1350', stampTxt:today(), num:false, preset:0}, PRESETS[0].s);
 try { const saved = JSON.parse(localStorage.getItem('retroNapisyStyl3') || localStorage.getItem('retroNapisyStyl2') || 'null'); if (saved) { Object.assign(S, saved); if (!saved.v4) { S.preset = 0; Object.assign(S, PRESETS[0].s); } else if (!saved.v5 && typeof saved.preset === 'number' && saved.preset >= 0) S.preset = saved.preset + 2; } } catch (e) {}
 Object.keys(TEXDEF).forEach(k => { if (S[k] === undefined || !S.v4) S[k] = TEXDEF[k]; }); delete S.grade; S.v4 = 1; S.v5 = 1; if (!['1350','1920'].includes(String(S.fmt))) S.fmt = '1350'; S.tOvl = 0; S.tEdge = 0; S.tTear = 0; S.tFold = 0; if ((S.tStainV | 0) < 2) S.tStainV = 2;
@@ -1483,12 +1496,12 @@ function render(){ fit();
 }
 
 /* ---------- style cards (live previews) ---------- */
-const pCard = (p,i) => `<button class="card" data-i="${i}"><canvas width="216" height="270"></canvas>${esc(p.n)}</button>`;
+const pCard = (p,i) => `<div class="card" data-i="${i}"><canvas width="216" height="270" role="button" tabindex="0" aria-label="Wczytaj styl ${esc(p.n)}"></canvas>${esc(p.n)}<button class="ed" data-ed="${i}">edytuj</button></div>`;
 $('presets').innerHTML = PRESETS.slice(0, 7).map(pCard).join('');
 $('morePresets').innerHTML = PRESETS.map((p,i) => i >= 7 && !p.film ? pCard(p, i) : '').join('');
 $('moreN').textContent = PRESETS.filter((p,i) => i >= 7 && !p.film).length;
 $('filmPresets').innerHTML = PRESETS.map((p,i) => p.film ? pCard(p, i) : '').join('');
-['presets','morePresets','filmPresets'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('.card'); if (b) applyStyle(PRESETS[+b.dataset.i].s, +b.dataset.i); }));
+['presets','morePresets','filmPresets'].forEach(id => { $(id).addEventListener('click', e => { const ed = e.target.closest('[data-ed]'); if (ed) { startEdit(+ed.dataset.ed); return; } const b = e.target.closest('.card'); if (b) applyStyle(PRESETS[+b.dataset.i].s, +b.dataset.i); }); $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('canvas')) { e.preventDefault(); e.target.click(); } }); });
 let tt = 0;
 function thumbsSoon(){ clearTimeout(tt); tt = setTimeout(drawThumbs, 200); }
 function drawThumbs(){
@@ -1502,7 +1515,7 @@ function drawThumbs(){
 /* ---------- my styles ---------- */
 let mine = [], store = null;
 function renderMine(){
-  $('mine').innerHTML = mine.length ? mine.map(p => `<div class="card" data-u="${esc(p.id)}"><canvas width="216" height="270" role="button" tabindex="0" aria-label="Wczytaj styl ${esc(p.n)}"></canvas>${esc(p.n)}<button class="del" data-del="${esc(p.id)}">usuń</button></div>`).join('') : '<p class="hint" style="margin:0">Nie masz jeszcze własnych stylów.</p>';
+  $('mine').innerHTML = mine.length ? mine.map(p => `<div class="card" data-u="${esc(p.id)}"><canvas width="216" height="270" role="button" tabindex="0" aria-label="Wczytaj styl ${esc(p.n)}"></canvas>${esc(p.n)}<span class="acts"><button class="ed" data-ed="u:${esc(p.id)}">edytuj</button><button class="del" data-del="${esc(p.id)}">usuń</button></span></div>`).join('') : '<p class="hint" style="margin:0">Nie masz jeszcze własnych stylów.</p>';
   syncUI(); thumbsSoon();
 }
 function localMine(){ try { return JSON.parse(localStorage.getItem('retroNapisyMoje') || '[]'); } catch (e) { return []; } }
@@ -1522,6 +1535,7 @@ $('mine').addEventListener('click', async e => {
   if (d) { const id = d.dataset.del;
     if (store) { try { await store.del(id); } catch (er) { $('pinfo').textContent = 'Nie udało się usunąć stylu.'; } }
     else { mine = mine.filter(m => m.id !== id); saveLocal(); renderMine(); } return; }
+  const ed = e.target.closest('[data-ed]'); if (ed) { startEdit(ed.dataset.ed); return; }
   const u = e.target.closest('.card'); if (!u) return;
   const p = mine.find(m => m.id === u.dataset.u); if (p) applyStyle(p.s, 'u:' + p.id);
 });
@@ -1542,6 +1556,19 @@ $('mine').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ===
     
   } catch (e) {}
 })();
+
+/* ---------- edycja stylów ---------- */
+let editing = null;
+const styleRec = id => typeof id === 'number' ? PRESETS[id] : mine.find(m => 'u:' + m.id === id);
+function edShow(){ document.body.classList.toggle('editing', !!editing); if (!editing) return; const r = styleRec(editing.id); $('edName').textContent = r ? r.n : ''; $('edReset').hidden = !(typeof editing.id === 'number' && pEdits[PRESETS[editing.id].n]); }
+function startEdit(id){ const r = styleRec(id); if (!r) return; if (S.preset !== id) applyStyle(typeof id === 'number' ? r.s : Object.assign({}, BASE, r.s), id); editing = {id, snap: JSON.stringify(S)}; edShow(); }
+function endEdit(){ editing = null; edShow(); syncUI(); thumbsSoon(); }
+$('edCancel').onclick = () => { if (!editing) return; Object.assign(S, JSON.parse(editing.snap)); const id = editing.id; S.preset = id; ref = Object.assign({}, BASE, cleanSt(S)); endEdit(); saveStyle(); render(); histSoon(); };
+$('edSave').onclick = async () => { if (!editing) return; const id = editing.id, st = cleanSt({...S}); delete st.preset; delete st.stampTxt; delete st.fmt;
+  if (typeof id === 'number') { pEdits[PRESETS[id].n] = st; PRESETS[id].s = Object.assign({}, BASE, st); try { localStorage.setItem('retroNapisyEdyty', JSON.stringify(pEdits)); } catch (e) {} }
+  else { const p = styleRec(id); if (!p) return; p.s = st; if (store) { try { await store.set(p); } catch (e) {} } else saveLocal(); }
+  S.preset = id; ref = Object.assign({}, BASE, st); endEdit(); saveStyle(); render(); };
+$('edReset').onclick = () => { if (!editing || typeof editing.id !== 'number') return; const id = editing.id; delete pEdits[PRESETS[id].n]; try { localStorage.setItem('retroNapisyEdyty', JSON.stringify(pEdits)); } catch (e) {} PRESETS[id].s = JSON.parse(PORIG[id]); editing = null; applyStyle(PRESETS[id].s, id); endEdit(); };
 
 /* ---------- export ---------- */
 const msg = t => $('msg').textContent = t;
