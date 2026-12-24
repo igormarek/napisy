@@ -477,7 +477,7 @@ const PRESETS = [
   {n:'Mały żółty, jak w filmie', s:{font:'helv',font2:'helv',c1:'#f2d23c',c2:'#f2d23c',glow:0,glitch:0,pos:'c',lower:false,stamp:false,hs:3.6,cs:2.6,ol:false,shadow:.6,dash:false,sq:1,ls:0,lh:1.15}},
   {n:'Ciasny biały, pitching', s:{font:'tight',font2:'tight',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,pos:'c',lower:true,stamp:false,hs:13,cs:5,ol:false,shadow:.7,dash:false,sq:1,ls:-.06,lh:.85}},
   {n:'Gruby żółty + pismo', s:{font:'rubik',font2:'brush',c1:'#ffd21f',c2:'#ffd21f',glow:.35,glitch:0,pos:'tc',lower:false,upper:true,stamp:false,hs:11,cs:4.2,ol:false,shadow:.6,dash:false,sq:1,ls:.02,lh:.95}},
-  {n:'Biały ciasny, środek', s:{font:'sfB',font2:'sfB',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,pos:'c',lower:false,upper:false,stamp:false,hs:10,cs:4,ol:false,shadow:.6,dash:false,sq:1,ls:-.06,lh:.95}},
+  {main:1, n:'Biały ciasny, środek', s:{font:'sfB',font2:'sfB',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,pos:'c',lower:false,upper:false,stamp:false,hs:10,cs:4,ol:false,shadow:.6,dash:false,sq:1,ls:-.06,lh:.95}},
   {film:1, n:'Nienawiść', s:{font:'exa',font2:'helvb',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,pos:'c',lower:false,upper:true,stamp:false,hs:9.5,cs:3.2,ol:false,shadow:.8,dash:false,sq:1,ls:-.02,lh:.95}},
   {film:1, n:'Drive', s:{font:'dafoe',font2:'helv',c1:'#ff3d9a',c2:'#ffd6ea',glow:.6,glitch:0,pos:'bl',lower:false,upper:false,stamp:false,hs:13,cs:2.8,ol:false,shadow:.3,dash:false,sq:1,ls:0,lh:1}},
   {film:1, n:'Siódma pieczęć', s:{font:'garam',font2:'garamI',c1:'#f4efe6',c2:'#f4efe6',glow:.1,glitch:0,pos:'bc',lower:false,upper:true,stamp:false,hs:7,cs:3.4,ol:false,shadow:.6,dash:false,sq:1,ls:.18,lh:1.1}},
@@ -1500,9 +1500,9 @@ function render(){ fit();
 
 /* ---------- style cards (live previews) ---------- */
 const pCard = (p,i) => `<div class="card" data-i="${i}"><canvas width="216" height="270" role="button" tabindex="0" aria-label="Wczytaj styl ${esc(p.n)}"></canvas>${esc(p.n)}<button class="ed" data-ed="${i}">edytuj</button></div>`;
-$('presets').innerHTML = PRESETS.slice(0, 7).map(pCard).join('');
-$('morePresets').innerHTML = PRESETS.map((p,i) => i >= 7 && !p.film ? pCard(p, i) : '').join('');
-$('moreN').textContent = PRESETS.filter((p,i) => i >= 7 && !p.film).length;
+$('presets').innerHTML = PRESETS.map((p,i) => (i < 7 || p.main) && !p.film ? pCard(p, i) : '').join('');
+$('morePresets').innerHTML = PRESETS.map((p,i) => i >= 7 && !p.film && !p.main ? pCard(p, i) : '').join('');
+$('moreN').textContent = PRESETS.filter((p,i) => i >= 7 && !p.film && !p.main).length;
 $('filmPresets').innerHTML = PRESETS.map((p,i) => p.film ? pCard(p, i) : '').join('');
 ['presets','morePresets','filmPresets'].forEach(id => { $(id).addEventListener('click', e => { const ed = e.target.closest('[data-ed]'); if (ed) { startEdit(+ed.dataset.ed); return; } const b = e.target.closest('.card'); if (b) applyStyle(PRESETS[+b.dataset.i].s, +b.dataset.i); }); $(id).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('canvas')) { e.preventDefault(); e.target.click(); } }); });
 let tt = 0;
