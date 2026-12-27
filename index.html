@@ -225,7 +225,7 @@ body.editing .card .ed{display:none}
 .card{width:92px}.card canvas{width:92px;height:115px}
 #strip{grid-area:auto;background:transparent;border:0;padding:2px 0}
 #strip .th{width:78px}#strip .add{width:60px}
-.seed{position:absolute;right:14px;bottom:10px}
+.tbtns{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .pane{position:relative;height:100%}
 .txg .seg{margin:0 0 6px}
 @media(max-width:899px){
@@ -313,7 +313,7 @@ body.editing .card .ed{display:none}
         <div class="sub" data-s="plamy"><div id="tex_plamy"></div></div>
         <div class="sub" data-s="swiatlo"><div id="tex_swiatlo"></div></div>
         <div id="tex" hidden></div>
-        <button class="chip seed" id="tSeed">Losuj układ</button>
+        <div class="tbtns"><button class="chip" id="tAll">Na wszystkie slajdy</button><button class="chip" id="tSeed">Losuj układ</button></div>
       </section>
       <section class="pane" data-p="dymki">
         <nav class="subs"><button data-s="wiad">Wiadomości</button><button data-s="wyglad">Wygląd</button><button data-s="kolory">Kolory</button><button data-s="miejsce">Miejsce</button></nav>
@@ -751,6 +751,13 @@ try { const saved = JSON.parse(localStorage.getItem('retroNapisyStyl3') || local
 Object.keys(TEXDEF).forEach(k => { if (S[k] === undefined || !S.v4) S[k] = TEXDEF[k]; }); delete S.grade; S.v4 = 1; S.v5 = 1; if (!['1350','1920'].includes(String(S.fmt))) S.fmt = '1350'; S.tOvl = 0; S.tEdge = 0; S.tTear = 0; S.tFold = 0; if ((S.tStainV | 0) < 2) S.tStainV = 2;
 let ref = Object.assign({}, PRESETS[typeof S.preset === 'number' && PRESETS[S.preset] ? S.preset : 0].s);
 let slides = [], cur = 0, tab = 'tekst', downloads = null, plain = false;
+/* faktury osobno dla każdego slajdu: ustawienia bieżącego slajdu siedzą w S, pozostałe w s.tex */
+const TEXALL = [...TEXK, ...TEXV];
+const texPick = o => { const r = {}; TEXALL.forEach(k => { if (o[k] !== undefined) r[k] = o[k]; }); return r; };
+let texOwner = null;
+const texOf = s => s === texOwner ? texPick(S) : (s.tex || null);
+function texSwap(){ const s = slides[cur] || null; slides.forEach(x => { if (!x.tex) x.tex = texPick(S); }); if (s === texOwner) return; if (texOwner) texOwner.tex = texPick(S); texOwner = s; if (s) { if (!s.tex) s.tex = texPick(S); Object.assign(S, TEXDEF, s.tex); } }
+const TEXGRP = {ziarno:['grain','tPaper'], kurz:['tDust','tDustV'], plamy:['tStain','tStainV'], swiatlo:['tLeak','tLeakV']};
 const cv = $('cv'), ctx = cv.getContext('2d');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -812,6 +819,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => { const k = e.target.dataset?.k; if (k && e.target.type === 'checkbox') { S[k] = e.target.checked; changed(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const k = b.dataset.r; if (TEXK.includes(k)) { S[k] = 0; changed(true); return; } S[k] = ref[k] ?? S[k]; changed(); });
+$('tAll').onclick = () => { const ks = [...(TEXGRP[subOf.faktury] || TEXALL), 'tSeed']; slides.forEach(s => { if (s === texOwner) return; s.tex = Object.assign({}, TEXDEF, s.tex || {}); ks.forEach(k => s.tex[k] = S[k]); }); render(); histSoon(); thumbsSoon(); const b = $('tAll'); b.textContent = 'Ustawione ✓'; setTimeout(() => b.textContent = 'Na wszystkie slajdy', 1200); };
 $('tSeed').onclick = () => { let s; do { s = (Math.random() * 2e9) | 0; } while (s === S.tSeed); S.tSeed = s; changed(true); };
 $('tside')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.tSide = b.dataset.v; if (!(S.tTear > 0)) S.tTear = .5; changed(true); });
 $('stampTxt').addEventListener('input', e => { S.stampTxt = e.target.value; changed(); });
@@ -1009,10 +1017,10 @@ const cloneLayers = Ls => Ls.map(L => JSON.parse(JSON.stringify(L)));
 
 /* ---------- history ---------- */
 let hist = [], hi = -1, ht = 0;
-const snapState = () => JSON.stringify({S, sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null}))});
+const snapState = () => JSON.stringify({S, sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))});
 function histSoon(){ workSoon(); clearTimeout(ht); ht = setTimeout(() => { const st = snapState(); if (hist[hi] === st) return; hist = hist.slice(0, hi + 1); hist.push(st); if (hist.length > 80) hist.shift(); hi = hist.length - 1; histBtns(); }, 350); }
 function histBtns(){ $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; }
-function restore(st){ const d = JSON.parse(st); S = d.S; d.sl.forEach((x,i) => { if (slides[i]) Object.assign(slides[i], x); }); if (sel && !getL(sel)) sel = null; saveStyle(); refresh(false); }
+function restore(st){ const d = JSON.parse(st); S = d.S; d.sl.forEach((x,i) => { if (slides[i]) Object.assign(slides[i], x); }); texOwner = slides[cur] || null; if (sel && !getL(sel)) sel = null; saveStyle(); refresh(false); }
 $('undo').onclick = () => { clearTimeout(ht); if (hi > 0) { hi--; restore(hist[hi]); histBtns(); } };
 $('redo').onclick = () => { if (hi < hist.length - 1) { hi++; restore(hist[hi]); histBtns(); } };
 
@@ -1021,12 +1029,12 @@ let idbP = null, wt = 0, restored = false;
 function idb(){ if (!idbP) idbP = new Promise((res, rej) => { try { const r = indexedDB.open('retroNapisyPraca', 1); r.onupgradeneeded = () => r.result.createObjectStore('w'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return idbP; }
 async function idbSet(k, v){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('w', 'readwrite'); t.objectStore('w').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function idbGet(k){ const d = await idb(); return new Promise((res, rej) => { const r = d.transaction('w').objectStore('w').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-function workSoon(){ if (!restored) return; clearTimeout(wt); wt = setTimeout(() => idbSet('praca', {cur, slides: slides.map(s => ({blob:s.blob, layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null}))}).catch(() => {}), 500); }
+function workSoon(){ if (!restored) return; clearTimeout(wt); wt = setTimeout(() => idbSet('praca', {cur, slides: slides.map(s => ({blob:s.blob, layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))}).catch(() => {}), 500); }
 async function restoreWork(){
   try {
     const w = await Promise.race([idbGet('praca'), new Promise(r => setTimeout(() => r(null), 4000))]);
     if (!w || !w.slides?.length || slides.length) return;
-    const arr = await Promise.all(w.slides.map(x => new Promise(res => { if (!x.blob) return res(null); const url = URL.createObjectURL(x.blob), img = new Image(); img.onload = () => res({blob:x.blob, img, url, layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null}); img.onerror = () => res(null); img.src = url; })));
+    const arr = await Promise.all(w.slides.map(x => new Promise(res => { if (!x.blob) return res(null); const url = URL.createObjectURL(x.blob), img = new Image(); img.onload = () => res({blob:x.blob, img, url, layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null, tex:x.tex || null}); img.onerror = () => res(null); img.src = url; })));
     slides = arr.filter(Boolean); cur = Math.min(w.cur || 0, Math.max(0, slides.length - 1));
     refresh(true);
   } catch (e) {} finally { restored = true; }
@@ -1037,7 +1045,7 @@ function addFiles(files){
   const list = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
   Promise.all(list.map(f => new Promise(res => {
     const url = URL.createObjectURL(f), img = new Image();
-    img.onload = () => res({img, url, blob:f, layers:newSlideLayers(), ox:0, oy:0, zoom:1});
+    img.onload = () => res({img, url, blob:f, layers:newSlideLayers(), ox:0, oy:0, zoom:1, tex:texPick(TEXDEF)});
     img.onerror = () => res(null);
     img.src = url;
   }))).then(arr => {
@@ -1054,7 +1062,7 @@ $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.v
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
 
-function refresh(pushHist){ if (typeof fxSync === 'function') try { fxSync(); } catch (e) {}
+function refresh(pushHist){ texSwap(); if (typeof fxSync === 'function') try { fxSync(); } catch (e) {}
   $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" aria-label="Slajd ${i+1}"><img src="${s.url}" alt=""><span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
   $('strip').querySelector('.sel')?.scrollIntoView({inline:'nearest', block:'nearest'});
   const s = slides[cur];
@@ -1486,6 +1494,7 @@ function rawPhoto0(c, s, W, H){ const img = s.img, sc = Math.max(W/img.width, H/
 function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
   c.clearRect(0,0,W,H);
   const k = W / 1080;
+  if (s && s !== texOwner && s.tex) st = Object.assign({}, st, s.tex);
   if (s) { if (st.win && H > W * 1.5) { const wh = Math.round(W * 4 / 5), y0 = Math.round((H - wh) / 2); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.rect(0, y0, W, wh); c.clip(); c.translate(0, y0); rawPhoto(c, s, W, wh); c.restore(); } else rawPhoto(c, s, W, H); if (noText) return; } else { const bg = c.createLinearGradient(0,0,W,H); bg.addColorStop(0,'#3b4a48'); bg.addColorStop(1,'#151f1e'); c.fillStyle = bg; c.fillRect(0,0,W,H); }
   if (noText) return;
   if (st.bars) { const bh = Math.round(H * .11); c.fillStyle = '#000'; c.fillRect(0, 0, W, bh); c.fillRect(0, H - bh, W, bh); }
