@@ -152,6 +152,7 @@ body.dragging #fsbar{opacity:0}
 .bub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:start;margin-bottom:8px}
 .bub .side{height:44px;padding:0 10px;border-radius:10px;background:var(--bg);font-size:12px;color:var(--mute);white-space:nowrap}
 .bub .side.out{color:var(--tq)}
+.fxm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}.fxm button{height:40px;border-radius:10px;background:var(--bg);font-size:13px;font-weight:500;color:var(--mute);border:1.5px solid transparent}.fxm button.on{color:var(--ink);border-color:var(--acc)}
 .bub .from{width:96px;height:44px;padding:0 10px;font-size:14px}
 .bub textarea{min-height:44px;padding:10px;font-size:16px}
 .bub .x{width:36px;height:44px;border-radius:10px;background:var(--bg);color:#e98;font-size:18px}
@@ -347,6 +348,18 @@ body.editing .card .ed{display:none}
           <div id="tog3"></div>
         </div>
         <div class="sub" data-s="kadr"><div id="crop"></div><p class="none">Przesuń zdjęcie palcem</p></div>
+      </section>
+      <section class="pane" data-p="blur">
+        <nav class="subs"><button data-s="rodzaj">Rodzaj</button><button data-s="kolor">Kolor i światło</button></nav>
+        <div class="sub" data-s="rodzaj">
+          <div class="fxm" id="fxModes"></div>
+          <div class="sl"><span>Siła</span><button id="fxAV" tabindex="-1"></button><input type="range" id="fxA" min=".05" max="1" step=".01" aria-label="Siła rozmycia"></div>
+        </div>
+        <div class="sub" data-s="kolor">
+          <div class="sl"><span>Saturacja</span><button id="fxSatV" tabindex="-1"></button><input type="range" id="fxSat" min="-1" max="1" step=".01" aria-label="Saturacja zdjęcia"></div>
+          <div class="sl"><span>Przyciemnienie</span><button id="fxDimV" tabindex="-1"></button><input type="range" id="fxDim" min="0" max="1" step=".01" aria-label="Przyciemnienie zdjęcia"></div>
+          <button class="chip" id="fxAll">Ustaw na wszystkie slajdy</button>
+        </div>
       </section>
       <section class="pane" data-p="rolka">
         <nav class="subs"><button data-s="wideo">Wideo</button><button data-s="slowa">Słowa</button><button data-s="wyglad">Wygląd</button><button data-s="zapis">Zapisz</button></nav>
@@ -750,6 +763,7 @@ const TABS = [
   ['faktury','Faktury', I('<path d="M4 4h16v13l-3 3-2-2-3 3-2-2-3 2-3-2z"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="12" r="1"/><path d="M8 14c1.5 1 3 1 4 0"/>')],
   ['dymki','Dymki', I('<path d="M4 5h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H9l-4 3v-3a3 3 0 0 1-1-2.2V8a3 3 0 0 1 0 0z"/><path d="M20 10a2 2 0 0 1 1 1.7V15a2 2 0 0 1-1 1.7V19l-2.5-2"/>')],
   ['slajdy','Slajdy', I('<rect x="3" y="5" width="13" height="15" rx="2"/><path d="M19 7v12M22 9v8"/>')],
+  ['blur','Blur', I('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2 2.6"/><circle cx="12" cy="12" r="10" stroke-dasharray="1 3.2" opacity=".6"/>')],
   ['rolka','Rolka', I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>')]
 ];
 $('tabs').innerHTML = TABS.map(([k,n,ic]) => `<button data-t="${k}" aria-label="${n}">${ic}${n}</button>`).join('');
@@ -995,7 +1009,7 @@ const cloneLayers = Ls => Ls.map(L => JSON.parse(JSON.stringify(L)));
 
 /* ---------- history ---------- */
 let hist = [], hi = -1, ht = 0;
-const snapState = () => JSON.stringify({S, sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy}))});
+const snapState = () => JSON.stringify({S, sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null}))});
 function histSoon(){ workSoon(); clearTimeout(ht); ht = setTimeout(() => { const st = snapState(); if (hist[hi] === st) return; hist = hist.slice(0, hi + 1); hist.push(st); if (hist.length > 80) hist.shift(); hi = hist.length - 1; histBtns(); }, 350); }
 function histBtns(){ $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; }
 function restore(st){ const d = JSON.parse(st); S = d.S; d.sl.forEach((x,i) => { if (slides[i]) Object.assign(slides[i], x); }); if (sel && !getL(sel)) sel = null; saveStyle(); refresh(false); }
@@ -1007,12 +1021,12 @@ let idbP = null, wt = 0, restored = false;
 function idb(){ if (!idbP) idbP = new Promise((res, rej) => { try { const r = indexedDB.open('retroNapisyPraca', 1); r.onupgradeneeded = () => r.result.createObjectStore('w'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return idbP; }
 async function idbSet(k, v){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('w', 'readwrite'); t.objectStore('w').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function idbGet(k){ const d = await idb(); return new Promise((res, rej) => { const r = d.transaction('w').objectStore('w').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-function workSoon(){ if (!restored) return; clearTimeout(wt); wt = setTimeout(() => idbSet('praca', {cur, slides: slides.map(s => ({blob:s.blob, layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy}))}).catch(() => {}), 500); }
+function workSoon(){ if (!restored) return; clearTimeout(wt); wt = setTimeout(() => idbSet('praca', {cur, slides: slides.map(s => ({blob:s.blob, layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null}))}).catch(() => {}), 500); }
 async function restoreWork(){
   try {
     const w = await Promise.race([idbGet('praca'), new Promise(r => setTimeout(() => r(null), 4000))]);
     if (!w || !w.slides?.length || slides.length) return;
-    const arr = await Promise.all(w.slides.map(x => new Promise(res => { if (!x.blob) return res(null); const url = URL.createObjectURL(x.blob), img = new Image(); img.onload = () => res({blob:x.blob, img, url, layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0}); img.onerror = () => res(null); img.src = url; })));
+    const arr = await Promise.all(w.slides.map(x => new Promise(res => { if (!x.blob) return res(null); const url = URL.createObjectURL(x.blob), img = new Image(); img.onload = () => res({blob:x.blob, img, url, layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null}); img.onerror = () => res(null); img.src = url; })));
     slides = arr.filter(Boolean); cur = Math.min(w.cur || 0, Math.max(0, slides.length - 1));
     refresh(true);
   } catch (e) {} finally { restored = true; }
@@ -1040,7 +1054,7 @@ $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.v
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
 
-function refresh(pushHist){
+function refresh(pushHist){ if (typeof fxSync === 'function') try { fxSync(); } catch (e) {}
   $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" aria-label="Slajd ${i+1}"><img src="${s.url}" alt=""><span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
   $('strip').querySelector('.sel')?.scrollIntoView({inline:'nearest', block:'nearest'});
   const s = slides[cur];
@@ -1467,7 +1481,8 @@ function lineBg(c, M, L, lx, top){
   M.lines.forEach((l, i) => { const w = M.lw[i]; if (!w) return; const x = L.al === 'left' ? lx : L.al === 'right' ? lx - w : lx - w/2; c.roundRect(x - padX, top + i*M.lh - padY, w + 2*padX, M.px * 1.15 + 2*padY, r); });
   c.fill(); c.restore();
 }
-function rawPhoto(c, s, W, H){ const img = s.img, sc = Math.max(W/img.width, H/img.height) * s.zoom, dw = img.width*sc, dh = img.height*sc; c.fillStyle = '#0a0a0a'; c.fillRect(0,0,W,H); c.drawImage(img, (W-dw)/2 * (1 + s.ox), (H-dh)/2 * (1 + s.oy), dw, dh); }
+function rawPhoto(c, s, W, H){ if (fxOn(s.fx)) { c.drawImage(fxPhoto(s, W, H), 0, 0, W, H); return; } rawPhoto0(c, s, W, H); }
+function rawPhoto0(c, s, W, H){ const img = s.img, sc = Math.max(W/img.width, H/img.height) * s.zoom, dw = img.width*sc, dh = img.height*sc; c.fillStyle = '#0a0a0a'; c.fillRect(0,0,W,H); c.drawImage(img, (W-dw)/2 * (1 + s.ox), (H-dh)/2 * (1 + s.oy), dw, dh); }
 function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
   c.clearRect(0,0,W,H);
   const k = W / 1080;
@@ -1592,6 +1607,63 @@ $('mine').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ===
     
   } catch (e) {}
 })();
+
+/* ---------- blur zdjęcia (osobno dla każdego slajdu) ---------- */
+const FXM = [['brak','brak'],['zwykle','zwykły'],['ruch','ruch'],['zoom','zoom'],['mgla','mgiełka'],['szklo','szkło'],['vhs','VHS']];
+const FXD = {m:'brak', a:.6, sat:0, dim:0};
+const fxOn = f => !!f && ((f.m && f.m !== 'brak') || Math.abs(f.sat || 0) > .005 || (f.dim || 0) > .005);
+const mkCv = (w, h) => { const v = document.createElement('canvas'); v.width = Math.max(1, Math.round(w)); v.height = Math.max(1, Math.round(h)); return v; };
+function boxPass(a, w, h, r, horiz){
+  const o = new Uint8ClampedArray(a.length), n = horiz ? w : h, m = horiz ? h : w, st = horiz ? 4 : w * 4, ln = horiz ? w * 4 : 4, k = 1 / (2 * r + 1);
+  for (let j = 0; j < m; j++) { const b0 = j * ln; for (let ch = 0; ch < 4; ch++) { let s = 0; for (let i = -r; i <= r; i++) s += a[b0 + Math.min(n - 1, Math.max(0, i)) * st + ch];
+    for (let i = 0; i < n; i++) { o[b0 + i * st + ch] = s * k; s += a[b0 + Math.min(n - 1, i + r + 1) * st + ch] - a[b0 + Math.max(0, i - r) * st + ch]; } } }
+  return o;
+}
+function blurCv(src, W, H, rx, ry){
+  rx = Math.max(0, rx); ry = Math.max(0, ry); if (rx < .5 && ry < .5) return src;
+  const dx = Math.max(1, rx / 5), dy = Math.max(1, ry / 5), w = Math.max(2, Math.round(W / dx)), h = Math.max(2, Math.round(H / dy));
+  const sm = mkCv(w, h), sc = sm.getContext('2d', {willReadFrequently: true}); sc.imageSmoothingQuality = 'high'; sc.drawImage(src, 0, 0, w, h);
+  const id = sc.getImageData(0, 0, w, h); let a = id.data; const r1 = Math.round(rx / dx), r2 = Math.round(ry / dy);
+  for (let q = 0; q < 3; q++) { if (r1 > 0) a = boxPass(a, w, h, r1, true); if (r2 > 0) a = boxPass(a, w, h, r2, false); }
+  id.data.set(a); sc.putImageData(id, 0, 0);
+  const out = mkCv(W, H), oc = out.getContext('2d'); oc.imageSmoothingQuality = 'high'; oc.drawImage(sm, 0, 0, W, H); return out;
+}
+function fxPhoto(s, W, H){
+  const f = Object.assign({}, FXD, s.fx), key = [s.url, W, H, s.zoom, s.ox, s.oy, f.m, f.a, f.sat, f.dim].join('|');
+  s._fx = s._fx || {}; const ck = W + 'x' + H; if (s._fx[ck] && s._fx[ck].key === key) return s._fx[ck].cv;
+  const src = mkCv(W, H); rawPhoto0(src.getContext('2d'), s, W, H);
+  const r = f.a * W * .055; let out;
+  if (f.m === 'zwykle') out = blurCv(src, W, H, r, r);
+  else if (f.m === 'ruch') out = blurCv(src, W, H, r * 2.2, r * .12);
+  else if (f.m === 'zoom') { const b = blurCv(src, W, H, r * .12, r * .12); out = mkCv(W, H); const c = out.getContext('2d'), N = 16, mx = .28 * f.a;
+    for (let i = 0; i < N; i++) { const z = 1 + mx * i / (N - 1); c.globalAlpha = 1 / (i + 1); c.drawImage(b, W/2 - W*z/2, H/2 - H*z/2, W*z, H*z); } c.globalAlpha = 1; }
+  else if (f.m === 'mgla') { out = blurCv(src, W, H, r * .55, r * .55); const g = blurCv(src, W, H, r * 2.5 + W * .03, r * 2.5 + W * .03), c = out.getContext('2d');
+    c.globalCompositeOperation = 'screen'; c.globalAlpha = .72; c.drawImage(g, 0, 0); c.globalAlpha = .3; c.globalCompositeOperation = 'soft-light'; c.fillStyle = '#ffb877'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = .07; c.fillStyle = '#fff1e0'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+  else if (f.m === 'szklo') { const b = blurCv(src, W, H, r * .45 + W * .003, r * .45 + W * .003); out = mkCv(W, H); const c = out.getContext('2d'), n = 15, sw = W / n, smp = sw * (1.2 + 1.4 * f.a);
+    for (let i = 0; i < n; i++) { const x0 = i * sw, cx = x0 + sw / 2; c.save(); c.translate(x0 + sw, 0); c.scale(-1, 1); c.drawImage(b, Math.max(0, Math.min(W - smp, cx - smp / 2)), 0, smp, H, 0, 0, sw + .6, H); c.restore();
+      const g = c.createLinearGradient(x0, 0, x0 + sw, 0); g.addColorStop(0, 'rgba(0,0,0,.16)'); g.addColorStop(.35, 'rgba(255,255,255,.10)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); c.fillStyle = g; c.fillRect(x0, 0, sw + .6, H); } }
+  else if (f.m === 'vhs') { const b = blurCv(src, W, H, r * 1.5 + W * .004, r * .1); const w = Math.round(W / 2), h = Math.round(H / 2), sm = mkCv(w, h), sc = sm.getContext('2d', {willReadFrequently: true}); sc.drawImage(b, 0, 0, w, h);
+    const id = sc.getImageData(0, 0, w, h), a = id.data, o = new Uint8ClampedArray(a), sh = Math.max(1, Math.round(w * (.004 + .01 * f.a)));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, ir = (y * w + Math.max(0, x - sh)) * 4, ib = (y * w + Math.min(w - 1, x + sh)) * 4; o[i] = a[ir]; o[i + 2] = a[ib + 2]; const l = .3*o[i] + .59*o[i+1] + .11*o[i+2]; o[i] = l + (o[i] - l) * .8 + 6; o[i+1] = l + (o[i+1] - l) * .8 + 2; o[i+2] = l + (o[i+2] - l) * .8 - 4; }
+    id.data.set(o); sc.putImageData(id, 0, 0); out = mkCv(W, H); const c = out.getContext('2d'); c.drawImage(sm, 0, 0, W, H); c.fillStyle = 'rgba(0,0,0,.16)'; const lh = Math.max(2, Math.round(H / 340)); for (let y = 0; y < H; y += lh * 2) c.fillRect(0, y, W, lh); }
+  else out = src;
+  if (out === src && fxOn(f)) { const v = mkCv(W, H); v.getContext('2d').drawImage(src, 0, 0); out = v; }
+  const c = out.getContext('2d', {willReadFrequently: true});
+  if (Math.abs(f.sat) > .005) { const id = c.getImageData(0, 0, W, H), a = id.data, k = 1 + f.sat; for (let i = 0; i < a.length; i += 4) { const l = .299*a[i] + .587*a[i+1] + .114*a[i+2]; a[i] = l + (a[i] - l) * k; a[i+1] = l + (a[i+1] - l) * k; a[i+2] = l + (a[i+2] - l) * k; } c.putImageData(id, 0, 0); }
+  if (f.dim > .005) { c.fillStyle = `rgba(0,0,0,${f.dim * .6})`; c.fillRect(0, 0, W, H); }
+  s._fx[ck] = {key, cv: out}; return out;
+}
+$('fxModes').innerHTML = FXM.map(([k,n]) => `<button data-fm="${k}">${n}</button>`).join('');
+const fxCur = () => Object.assign({}, FXD, slides[cur]?.fx || {});
+function fxSync(){ const f = fxCur(), has = !!slides[cur];
+  document.querySelectorAll('#fxModes button').forEach(b => { b.classList.toggle('on', b.dataset.fm === f.m); b.disabled = !has; });
+  [['fxA','a',v => Math.round(v * 100) + '%'],['fxSat','sat',v => (v > 0 ? '+' : '') + Math.round(v * 100)],['fxDim','dim',v => Math.round(v * 100) + '%']].forEach(([id,k,fm]) => { $(id).value = f[k]; $(id).disabled = !has; $(id + 'V').textContent = fm(f[k]); });
+}
+function fxSet(o){ const s = slides[cur]; if (!s) return; s.fx = Object.assign(fxCur(), o); if (!fxOn(s.fx)) s.fx = null; fxSync(); render(); histSoon(); thumbsSoon(); }
+$('fxModes').addEventListener('click', e => { const b = e.target.closest('[data-fm]'); if (b) fxSet({m: b.dataset.fm}); });
+[['fxA','a'],['fxSat','sat'],['fxDim','dim']].forEach(([id,k]) => $(id).addEventListener('input', e => fxSet({[k]: +e.target.value})));
+$('fxAll').onclick = () => { const f = slides[cur]?.fx || null; slides.forEach(s => s.fx = f ? Object.assign({}, f) : null); fxSync(); render(); histSoon(); thumbsSoon(); };
 
 /* ---------- edycja stylów ---------- */
 let editing = null;
