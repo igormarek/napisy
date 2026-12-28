@@ -28,7 +28,7 @@ button:disabled{opacity:.35;cursor:default}
 input[type=text],textarea{width:100%;font:16px/1.4 "Inter Tight",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 textarea{resize:none}
 #app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "stage" "strip" "side"}
-#top{grid-area:top;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 12px) 10px 6px;background:var(--bar);border-bottom:1px solid var(--line)}
+#top{grid-area:top;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 20px) 10px 6px;background:var(--bar);border-bottom:1px solid var(--line)}
 #top .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 #top .ib svg{width:22px;height:22px}
 #count{flex:1;text-align:center;font-size:14px;color:var(--mute)}
@@ -191,7 +191,7 @@ body.editing .card .ed{display:none}
 
 /* --- układ jak w Lightroomie --- */
 #app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto}
-#top{gap:2px;padding:calc(var(--st) + 12px) 8px 4px}
+#top{gap:2px;padding:calc(var(--st) + 20px) 8px 4px}
 #top .ib{width:40px;height:40px}
 #top .ib.sm{width:30px}
 #fsBtn{display:none!important}
@@ -225,7 +225,7 @@ body.editing .card .ed{display:none}
 .card{width:92px}.card canvas{width:92px;height:115px}
 #strip{grid-area:auto;background:transparent;border:0;padding:2px 0}
 #strip .th{width:78px}#strip .add{width:60px}
-#sbFix{position:fixed;top:0;left:0;right:0;height:calc(var(--st) + 12px);background:var(--bar);z-index:40}body.fs #sbFix,body.kb #sbFix{display:none}
+#sbFix{position:fixed;top:0;left:0;right:0;height:calc(var(--st) + 20px);background:var(--bar);z-index:40}body.fs #sbFix,body.kb #sbFix{display:none}
 .tbtns{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .pane{position:relative;height:100%}
 .txg .seg{margin:0 0 6px}
@@ -775,12 +775,13 @@ const TABS = [
   ['blur','Blur', I('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2 2.6"/><circle cx="12" cy="12" r="10" stroke-dasharray="1 3.2" opacity=".6"/>')],
   ['rolka','Rolka', I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>')]
 ];
+TABS.splice(TABS.findIndex(x => x[0] === 'rolka'), 1); /* Rolka (napisy ze słuchu) ukryta na prośbę Igora 28.12: na wideo zwykłe napisy z zakładki Tekst */
 $('tabs').innerHTML = TABS.map(([k,n,ic]) => `<button data-t="${k}" aria-label="${n}">${ic}${n}</button>`).join('');
 const subOf = {};
 const OLD = {style: ['styl','gotowe'], kroj: ['styl','kroj'], kolor: ['styl','kolor'], uklad: ['efekty','miejsce'], kadr: ['slajdy','kadr']};
 let mainTab = 'tekst';
 function setTab(t, s){
-  if (OLD[t]) [t, s] = OLD[t];
+  if (OLD[t]) [t, s] = OLD[t]; if (t === 'rolka') { t = 'tekst'; s = null; }
   const pane = document.querySelector(`.pane[data-p="${t}"]`); if (!pane) return;
   s = s || subOf[t] || pane.querySelector('.subs button')?.dataset.s; subOf[t] = s; mainTab = t;
   tab = t === 'slajdy' && s === 'kadr' ? 'kadr' : t === 'styl' ? 'style' : t;
