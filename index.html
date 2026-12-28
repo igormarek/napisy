@@ -189,6 +189,7 @@ body.editing .card .ed{display:none}
 #ghost{position:absolute;opacity:0;pointer-events:none;z-index:0;max-width:none;transition:opacity .15s}#ghost.on{opacity:.35}#cv{position:relative;z-index:1}
 .seg.tvw{display:flex;flex-wrap:wrap}
 
+#styAll{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;height:40px;padding:0 16px;border-radius:20px;background:rgba(18,32,34,.94);border:1px solid var(--line);color:var(--ink);font-size:13px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45)}#styAll[hidden],body.fs #styAll,body.kb #styAll,body.dragging #styAll{display:none}
 /* --- układ jak w Lightroomie --- */
 #app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto}
 #top{gap:2px;padding:calc(var(--st) + 20px) 8px 4px}
@@ -254,6 +255,7 @@ body.editing .card .ed{display:none}
     <div id="edBar" role="region" aria-label="Edycja stylu"><span class="nm">Edycja: <b id="edName"></b></span><button id="edReset" hidden>Przywróć</button><button id="edCancel">Anuluj</button><button id="edSave">Zapisz</button></div>
     <img id="ghost" alt="" aria-hidden="true"><canvas id="cv" width="1080" height="1350"></canvas>
     <div id="tag">bez napisów</div>
+    <button id="styAll" hidden>Zastosuj styl na wszystkich</button>
     <div id="trash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>
     <div id="fsbar"><button class="fsb" id="fsDone">Gotowe</button><span id="fsCount"></span><button class="fsb" id="fsAdd" aria-label="Dodaj napis">Aa+</button></div>
     <div id="empty"><button id="emptyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><b>Dodaj zdjęcia</b>wybierz gotowe zdjęcia do karuzeli, możesz kilka naraz</button></div>
@@ -346,6 +348,7 @@ body.editing .card .ed{display:none}
         </div>
         <div class="sub" data-s="format">
           <div class="seg" id="fmt"><button data-v="1350">4:5 post</button><button data-v="1920">9:16 stories</button><button data-v="1920w">stories, kadr kinowy</button></div>
+          <button class="chip" id="fmtAll">Ten format na wszystkie slajdy</button>
           <div id="tog3"></div>
         </div>
         <div class="sub" data-s="kadr"><div id="crop"></div><p class="none">Przesuń zdjęcie palcem</p></div>
@@ -369,11 +372,12 @@ body.editing .card .ed{display:none}
 <div id="sheet" role="dialog" aria-label="Zapisz slajdy"><div>
   <div class="grab"></div>
   <h3>Zapisz karuzelę</h3>
+  <button class="btn acc" id="dlReady" hidden>Gotowe, zapisz wideo</button>
   <button class="btn acc" id="dlPhotos">Zapisz do Zdjęć (wszystkie)</button>
   <button class="btn" id="dlAll">Wszystkie slajdy (ZIP)</button>
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 29</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 33</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -732,9 +736,22 @@ let slides = [], cur = 0, tab = 'tekst', downloads = null, plain = false;
 /* faktury osobno dla każdego slajdu: ustawienia bieżącego slajdu siedzą w S, pozostałe w s.tex */
 const TEXALL = [...TEXK, ...TEXV];
 const texPick = o => { const r = {}; TEXALL.forEach(k => { if (o[k] !== undefined) r[k] = o[k]; }); return r; };
+/* styl napisów i dymków też jest osobny dla każdego slajdu (trzymany razem z fakturami w s.tex) */
+const STYK = [...new Set([...Object.keys(BASE), 'font','font2','c1','c2','glow','pos','lower','stamp','hs','cs','bcol','bcus','preset'])];
+const styPick = o => { const r = {}; STYK.forEach(k => { r[k] = o[k] === undefined ? null : o[k]; }); return r; };
+/* format też osobno: zdjęcia 4:5, pionowe wideo 9:16 */
+const fmtPick = o => ({fmt: String(o.fmt), win: !!o.win});
+const fmtAuto = s => s.fresh && s.vid && s.img.videoHeight > s.img.videoWidth * 1.5 ? {fmt: '1920', win: false} : {fmt: String(S.fmt), win: !!S.win};
+const fmtOf = s => s === texOwner ? S.fmt : (s.tex?.fmt || S.fmt);
+const fullPick = o => Object.assign(texPick(o), styPick(o), fmtPick(o));
+const refFor = s => { if (s.ref) return s.ref; const p = S.preset, r = typeof p === 'number' ? PRESETS[p] : mine.find(m => 'u:' + m.id === p); return Object.assign({}, BASE, r ? r.s : cleanSt(S)); };
+let styDone = 0;
+function styBtn(){ const b = $('styAll'); if (!b || styDone) return; const a = JSON.stringify(styPick(S)); b.hidden = !(['styl','efekty','dymki'].includes(mainTab) && slides.length > 1 && slides.some(s => s !== texOwner && s.tex && JSON.stringify(styPick(s.tex)) !== a)); }
+$('styAll').onclick = () => { slides.forEach(s => { if (s === texOwner) return; s.tex = Object.assign({}, s.tex || TEXDEF, JSON.parse(JSON.stringify(styPick(S)))); s.ref = ref; }); render(); histSoon(); thumbsSoon();
+  const b = $('styAll'); b.textContent = 'Ustawione na wszystkich ✓'; clearTimeout(styDone); styDone = setTimeout(() => { styDone = 0; b.textContent = 'Zastosuj styl na wszystkich'; styBtn(); }, 1300); };
 let texOwner = null;
-const texOf = s => s === texOwner ? texPick(S) : (s.tex || null);
-function texSwap(){ const s = slides[cur] || null; slides.forEach(x => { if (!x.tex) x.tex = texPick(S); }); if (s === texOwner) return; if (texOwner) texOwner.tex = texPick(S); texOwner = s; if (s) { if (!s.tex) s.tex = texPick(S); Object.assign(S, TEXDEF, s.tex); } }
+const texOf = s => s === texOwner ? fullPick(S) : (s.tex || null);
+function texSwap(){ const s = slides[cur] || null; slides.forEach(x => { if (!x.tex) x.tex = texPick(S); if (!('font' in x.tex)) Object.assign(x.tex, styPick(S)); if (!('fmt' in x.tex)) Object.assign(x.tex, fmtAuto(x)); }); if (s === texOwner) return; if (editing) { editing = null; edShow(); } if (texOwner) { texOwner.tex = fullPick(S); texOwner.ref = ref; } texOwner = s; if (s) { Object.assign(S, TEXDEF, s.tex); ref = refFor(s); } }
 const TEXGRP = {ziarno:['grain','tPaper'], kurz:['tDust','tDustV'], plamy:['tStain','tStainV'], swiatlo:['tLeak','tLeakV']};
 const cv = $('cv'), ctx = cv.getContext('2d');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -765,7 +782,7 @@ function setTab(t, s){
   pane.querySelectorAll('.sub').forEach(p => p.classList.toggle('on', p.dataset.s === s));
   pane.querySelector('.subs button.on')?.scrollIntoView({inline: 'center', block: 'nearest'});
   $('stage').style.cursor = tab === 'kadr' && slides.length ? 'grab' : '';
-  if (tab === 'style') thumbsSoon();
+  if (tab === 'style') thumbsSoon(); styBtn();
   requestAnimationFrame(() => document.querySelectorAll('.sub.on textarea').forEach(a => { a.style.height = 'auto'; a.style.height = (a.scrollHeight + a.offsetHeight - a.clientHeight) + 'px'; }));
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); });
@@ -942,13 +959,14 @@ $('cpick').addEventListener('input', e => { S[cTarget] = e.target.value; if (cTa
 /* position */
 const POSB = [['tl',-45,'lewy górny róg'],['tc',0,'góra'],['tr',45,'prawy górny róg'],['cl',-90,'lewo, środek'],['c',null,'środek'],['cr',90,'prawo, środek'],['bl',-135,'lewy dolny róg'],['bc',180,'dół'],['br',135,'prawy dolny róg']];
 $('pos').innerHTML = POSB.map(([k,a,n]) => `<button data-p="${k}" aria-label="${n}">${a === null ? '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>' : `<svg viewBox="0 0 24 24" width="20" height="20" style="transform:rotate(${a}deg)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`}</button>`).join('');
-$('pos').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.pos = b.dataset.p; slides.forEach(s => s.layers.forEach(L => { if (L.t !== 'bub') L.auto = true; })); changed(); });
+$('pos').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.pos = b.dataset.p; slides[cur]?.layers.forEach(L => { if (L.t !== 'bub') L.auto = true; }); changed(); });
 const fmtKey = () => String(S.fmt) === '1920' ? (S.win ? '1920w' : '1920') : '1350';
-function setFmt(v){ S.win = v === '1920w'; S.fmt = v === '1350' ? '1350' : '1920'; changed(); }
+function setFmt(v){ S.win = v === '1920w'; S.fmt = v === '1350' ? '1350' : '1920'; changed(true); refresh(); }
+$('fmtAll').onclick = () => { slides.forEach(s => { if (s !== texOwner && s.tex) Object.assign(s.tex, fmtPick(S)); }); refresh(true); const b = $('fmtAll'); b.textContent = 'Ustawione ✓'; setTimeout(() => b.textContent = 'Ten format na wszystkie slajdy', 1200); };
 $('fmtTop').onclick = () => setFmt({'1350':'1920', '1920':'1920w', '1920w':'1350'}[fmtKey()]);
 $('fmt').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; setFmt(b.dataset.v); });
 
-function syncUI(){
+function syncUI(){ styBtn();
   RANGES.forEach(r => { const [k] = r, el = $('r_' + k); el.value = S[k]; const b = document.querySelector(`[data-r="${k}"]`); b.textContent = fmtVal(r, +S[k]); const rv = TEXK.includes(k) ? 0 : ref[k]; b.classList.toggle('ch', rv !== undefined && Math.abs(rv - S[k]) > 1e-6); });
   document.querySelectorAll('#tside button').forEach(b => b.classList.toggle('on', b.dataset.v === S.tSide));
   document.querySelectorAll('#ovlChips [data-ov]').forEach(b => b.classList.toggle('on', b.dataset.ov === S.ovl));
@@ -995,7 +1013,7 @@ let hist = [], hi = -1, ht = 0;
 const snapState = () => JSON.stringify({S, sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))});
 function histSoon(){ workSoon(); clearTimeout(ht); ht = setTimeout(() => { const st = snapState(); if (hist[hi] === st) return; hist = hist.slice(0, hi + 1); hist.push(st); if (hist.length > 80) hist.shift(); hi = hist.length - 1; histBtns(); }, 350); }
 function histBtns(){ $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; }
-function restore(st){ const d = JSON.parse(st); S = d.S; d.sl.forEach((x,i) => { if (slides[i]) Object.assign(slides[i], x); }); texOwner = slides[cur] || null; if (sel && !getL(sel)) sel = null; saveStyle(); refresh(false); }
+function restore(st){ const d = JSON.parse(st); S = d.S; d.sl.forEach((x,i) => { if (slides[i]) Object.assign(slides[i], x); }); texOwner = slides[cur] || null; if (texOwner?.tex) Object.assign(S, TEXDEF, texOwner.tex); if (sel && !getL(sel)) sel = null; saveStyle(); refresh(false); }
 $('undo').onclick = () => { clearTimeout(ht); if (hi > 0) { hi--; restore(hist[hi]); histBtns(); } };
 $('redo').onclick = () => { if (hi < hist.length - 1) { hi++; restore(hist[hi]); histBtns(); } };
 
@@ -1033,25 +1051,26 @@ function vidPlay(){ cancelAnimationFrame(vidRaf); slides.forEach((s, i) => { if 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) vidPlay(); });
 document.addEventListener('pointerdown', () => { const s = slides[cur]; if (s && s.vid && s.img.paused && !s.rec) s.img.play().catch(() => {}); }, {passive: true});
 /* nagranie slajdu-wideo z napisami (z dźwiękiem), trwa tyle co film */
+let busy = false, recStop = false, ready = null;
 async function renderVideo(i, onP){
   const s = slides[i], v = s.img; if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('nomr');
   await document.fonts.ready;
-  const H = +S.fmt, c = document.createElement('canvas'); c.width = 1080; c.height = H; const cx = c.getContext('2d'), stream = c.captureStream(30);
+  const H = +fmtOf(s), c = document.createElement('canvas'); c.width = 1080; c.height = H; const cx = c.getContext('2d'), stream = c.captureStream(30);
   s.rec = true; cancelAnimationFrame(vidRaf); v.pause();
   try { const AC = window.AudioContext || window.webkitAudioContext; window._vac = window._vac || new AC(); if (!s.srcNode) { s.srcNode = window._vac.createMediaElementSource(v); s.dest = window._vac.createMediaStreamDestination(); s.srcNode.connect(s.dest); } await window._vac.resume(); s.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr)); } catch (e) {}
   const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
-  const rec = new MediaRecorder(stream, type ? {mimeType: type, videoBitsPerSecond: 10e6} : {}), chunks = [];
+  const rec = new MediaRecorder(stream, type ? {mimeType: type, videoBitsPerSecond: 25e6} : {}), chunks = [];
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   const done = new Promise(r => rec.onstop = r);
   v.loop = false; v.currentTime = 0; await new Promise(r => { v.addEventListener('seeked', r, {once: true}); setTimeout(r, 1500); });
   draw(cx, s, i, slides.length, 1080, H, S, false);
   rec.start(500); v.muted = false; await v.play().catch(() => {});
-  await new Promise(r => { const tick = () => { draw(cx, s, i, slides.length, 1080, H, S, false); onP && onP(v.duration ? v.currentTime / v.duration : 0); if (!v.ended && !v.paused) requestAnimationFrame(tick); else r(); }; tick(); });
-  rec.stop(); await done; stream.getTracks().forEach(tr => tr.stop());
-  v.muted = true; v.loop = true; s.rec = false; vidPlay();
+  await new Promise(r => { const tick = () => { draw(cx, s, i, slides.length, 1080, H, S, false); onP && onP(v.duration ? v.currentTime / v.duration : 0); if (!recStop && !v.ended && !v.paused) requestAnimationFrame(tick); else r(); }; tick(); });
+  v.pause(); rec.stop(); await done; stream.getTracks().forEach(tr => tr.stop());
+  v.muted = true; v.loop = true; s.rec = false; vidPlay(); if (recStop) throw new Error('stop');
   const mt = (type || 'video/webm').split(';')[0]; return {blob: new Blob(chunks, {type: mt}), ext: mt.includes('mp4') ? 'mp4' : 'webm'};
 }
-async function slideFile(i, label){ const s = slides[i];
+async function slideFile(i, label){ if (recStop) throw new Error('stop'); const s = slides[i];
   if (!s.vid) return {blob: await renderBlob(i), name: `karuzela_${pad(i)}.jpg`, type: 'image/jpeg'};
   const r = await renderVideo(i, q => msg(`${label || 'Nagrywam wideo'}… ${Math.round(q * 100)}% (trwa tyle, co film)`));
   return {blob: r.blob, name: `karuzela_${pad(i)}.${r.ext}`, type: r.blob.type}; }
@@ -1059,9 +1078,9 @@ async function slideFile(i, label){ const s = slides[i];
 /* ---------- photos ---------- */
 function addFiles(files){
   const list = [...files].filter(f => f.type.startsWith('image/') || f.type.startsWith('video/') || /\.(jpe?g|png|webp|heic|mov|mp4|m4v)$/i.test(f.name));
-  Promise.all(list.map(f => (f.type.startsWith('video/') || /\.(mov|mp4|m4v)$/i.test(f.name)) ? loadVid(f, {layers:newSlideLayers(), ox:0, oy:0, zoom:1, tex:texPick(TEXDEF)}) : new Promise(res => {
+  Promise.all(list.map(f => (f.type.startsWith('video/') || /\.(mov|mp4|m4v)$/i.test(f.name)) ? loadVid(f, {fresh:true, layers:newSlideLayers(), ox:0, oy:0, zoom:1, tex:texPick(TEXDEF)}) : new Promise(res => {
     const url = URL.createObjectURL(f), img = new Image();
-    img.onload = () => res({img, url, blob:f, layers:newSlideLayers(), ox:0, oy:0, zoom:1, tex:texPick(TEXDEF)});
+    img.onload = () => res({img, url, blob:f, fresh:true, layers:newSlideLayers(), ox:0, oy:0, zoom:1, tex:texPick(TEXDEF)});
     img.onerror = () => res(null);
     img.src = url;
   }))).then(arr => {
@@ -1079,7 +1098,7 @@ document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
 
 function refresh(pushHist){ texSwap(); vidPlay(); if (typeof fxSync === 'function') try { fxSync(); } catch (e) {}
-  $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" aria-label="Slajd ${i+1}"><img src="${s.thumb || s.url}" alt="">${s.vid ? '<span class="vb">▶︎</span>' : ''}<span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
+  $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" style="width:auto;height:138px;aspect-ratio:1080 / ${fmtOf(s)}" aria-label="Slajd ${i+1}"><img src="${s.thumb || s.url}" alt="">${s.vid ? '<span class="vb">▶︎</span>' : ''}<span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
   $('strip').querySelector('.sel')?.scrollIntoView({inline:'nearest', block:'nearest'});
   const s = slides[cur];
   if (sel && !getL(sel)) sel = null;
@@ -1702,39 +1721,49 @@ $('edReset').onclick = () => { if (!editing || typeof editing.id !== 'number') r
 
 /* ---------- export ---------- */
 const msg = t => $('msg').textContent = t;
-$('exp').onclick = () => { msg(''); $('sheet').classList.add('on'); };
-$('shClose').onclick = () => $('sheet').classList.remove('on');
-$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').classList.remove('on'); });
-function renderBlob(i){ return new Promise(res => { const H = +S.fmt, c = document.createElement('canvas'); c.width = 1080; c.height = H; draw(c.getContext('2d'), slides[i], i, slides.length, 1080, H, S, false); c.toBlob(b => res(b), 'image/jpeg', 0.95); }); }
+const setReady = fl => { ready = fl; $('dlReady').hidden = !fl; };
+$('exp').onclick = () => { if (!busy) { msg(''); setReady(null); } $('sheet').classList.add('on'); };
+$('shClose').onclick = () => { if (busy) { recStop = true; msg('Przerywam…'); return; } $('sheet').classList.remove('on'); };
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet') && !busy && !ready) $('sheet').classList.remove('on'); });
+const job = fn => async () => { if (busy || !slides.length) return; busy = true; recStop = false; setReady(null);
+  try { await document.fonts.ready; await fn(); } catch (e) { msg(e?.message === 'stop' ? 'Anulowane.' : 'Nie udało się nagrać wideo w tej przeglądarce.'); } finally { busy = false; } };
+/* iPhone otwiera udostępnianie tylko tuż po stuknięciu, więc po nagraniu czekamy na osobny przycisk */
+const offer = fl => { setReady(fl); msg('Nagranie gotowe. Stuknij pomarańczowy przycisk u góry.'); };
+function renderBlob(i){ return new Promise(res => { const H = +fmtOf(slides[i]), c = document.createElement('canvas'); c.width = 1080; c.height = H; draw(c.getContext('2d'), slides[i], i, slides.length, 1080, H, S, false); c.toBlob(b => res(b), 'image/jpeg', 0.95); }); }
 const pad = i => String(i+1).padStart(2,'0');
 async function save(name, blob){
   if (!downloads) { $('outImg').src = URL.createObjectURL(blob); $('out').classList.add('on'); $('sheet').classList.remove('on'); return; }
   try { await downloads.save({filename:name, data:blob}); msg('Zapisane: ' + name); }
   catch (e) { msg(e?.code === 'declined' ? 'Anulowane.' : 'Nie udało się zapisać pliku (' + (e?.code || 'błąd') + ').'); }
 }
-$('dlOne').onclick = async () => { if (!slides[cur]) return; await document.fonts.ready;
-  if (slides[cur].vid) { try { const f = await slideFile(cur); msg(''); await shareFile(f); } catch (e) { msg('Nie udało się nagrać wideo w tej przeglądarce.'); } return; }
-  save(`karuzela_${pad(cur)}.jpg`, await renderBlob(cur)); };
-async function shareFile(f){ if (downloads) { try { await downloads.save({filename: f.name, data: f.blob}); msg('Zapisane: ' + f.name); return; } catch (e) { if (e?.code === 'declined') { msg('Anulowane.'); return; } } }
-  const file = new File([f.blob], f.name, {type: f.type});
-  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); msg(''); $('sheet').classList.remove('on'); return; } } catch (e) { if (e?.name === 'AbortError') { msg('Anulowane.'); return; } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); msg('Plik pobrany: ' + f.name); }
-$('dlAll').onclick = async () => {
-  if (!slides.length) return;
+$('dlOne').onclick = job(async () => { const i = cur;
+  if (slides[i].vid) { offer([await slideFile(i)]); return; }
+  await save(`karuzela_${pad(i)}.jpg`, await renderBlob(i)); });
+function showGal(fl){ $('gal').innerHTML = fl.map((f, i) => f.type.startsWith('video/') ? `<video src="${URL.createObjectURL(f.blob)}" controls playsinline></video>` : `<img src="${URL.createObjectURL(f.blob)}" alt="Slajd ${i + 1}">`).join(''); $('galWrap').classList.add('on'); $('sheet').classList.remove('on'); msg(''); }
+$('dlReady').onclick = async () => { const fl = ready; if (!fl) return;
+  const files = fl.map(f => new File([f.blob], f.name, {type: f.type})); let err = '';
+  try { if (navigator.canShare && navigator.canShare({files})) { await navigator.share({files}); msg('Gotowe.'); return; } err = 'brak udostępniania'; } catch (e) { if (e?.name === 'AbortError') { msg('Zamknięte bez zapisu. Możesz stuknąć jeszcze raz.'); return; } err = e?.name || 'błąd'; }
+  if (downloads && fl.length === 1) { try { await downloads.save({filename: fl[0].name, data: fl[0].blob}); msg('Zapisane: ' + fl[0].name); return; } catch (e) { if (e?.code === 'declined') { msg('Zamknięte bez zapisu. Możesz stuknąć jeszcze raz.'); return; } err += ', ' + (e?.code || 'błąd'); } }
+  if (fl[0].type === 'application/zip') { msg('Nie udało się zapisać (' + err + ').'); return; }
+  showGal(fl); msg('Zapis nie zadziałał (' + err + ').');
+};
+$('dlAll').onclick = job(async () => {
   if (typeof JSZip === 'undefined') { msg('Nie wczytała się biblioteka ZIP. Zapisuj slajdy pojedynczo.'); return; }
-  await document.fonts.ready; msg('Składam slajdy…');
+  msg('Składam slajdy…');
   const zip = new JSZip();
   for (let i = 0; i < slides.length; i++) { const f = await slideFile(i, `Slajd ${i+1}: nagrywam wideo`); zip.file(f.name, f.blob); msg(`Składam slajdy… ${i+1} z ${slides.length}`); }
-  save('karuzela.zip', await zip.generateAsync({type:'blob'}));
-};
+  const zb = await zip.generateAsync({type:'blob'});
+  if (slides.some(s => s.vid)) offer([{blob: zb, name: 'karuzela.zip', type: 'application/zip'}]); else await save('karuzela.zip', zb);
+});
 $('outClose').onclick = () => $('out').classList.remove('on');
-$('dlPhotos').onclick = async () => {
-  if (!slides.length) return; await document.fonts.ready; msg('Przygotowuję slajdy…');
-  const fl = []; try { for (let i = 0; i < slides.length; i++) fl.push(await slideFile(i, `Slajd ${i+1}: nagrywam wideo`)); } catch (e) { msg('Nie udało się nagrać wideo w tej przeglądarce.'); return; }
+$('dlPhotos').onclick = job(async () => {
+  msg('Przygotowuję slajdy…');
+  const fl = []; for (let i = 0; i < slides.length; i++) fl.push(await slideFile(i, `Slajd ${i+1}: nagrywam wideo`));
+  if (fl.some(f => f.type.startsWith('video/'))) { offer(fl); return; }
   const files = fl.map(f => new File([f.blob], f.name, {type: f.type}));
   try { if (navigator.canShare && navigator.canShare({files})) { await navigator.share({files}); msg(''); $('sheet').classList.remove('on'); return; } } catch (e) { if (e?.name === 'AbortError') { msg('Anulowane.'); return; } }
-  $('gal').innerHTML = fl.map((f, i) => f.type.startsWith('video/') ? `<video src="${URL.createObjectURL(f.blob)}" controls playsinline></video>` : `<img src="${URL.createObjectURL(f.blob)}" alt="Slajd ${i + 1}">`).join(''); $('galWrap').classList.add('on'); $('sheet').classList.remove('on'); msg('');
-};
+  showGal(fl);
+});
 $('galClose').onclick = () => { $('galWrap').classList.remove('on'); $('gal').querySelectorAll('img,video').forEach(im => URL.revokeObjectURL(im.src)); $('gal').innerHTML = ''; };
 
 /* ---------- keep texts across reloads ---------- */
