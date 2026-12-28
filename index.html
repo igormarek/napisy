@@ -301,7 +301,7 @@ body.editing .card .ed{display:none}
           <div class="fonts" id="fonts"></div>
         </div>
         <div class="sub" data-s="kolor">
-          <div class="seg" id="cseg"><button data-t="c1" class="on">Duży napis</button><button data-t="c2">Opis i datownik</button><button data-t="olc">Obrys</button></div>
+          <div class="seg" id="cseg"><button data-t="c1" class="on">Napis</button><button data-t="c2">Opis</button><button data-t="olc">Obrys napisu</button><button data-t="olc2">Obrys opisu</button></div>
           <div class="sw" id="sw"></div>
         </div>
       </section>
@@ -381,7 +381,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlAll">Wszystkie slajdy (ZIP)</button>
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 39</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 40</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -492,7 +492,7 @@ const PRESETS = [
 const POS = [['tl','↖'],['tc','↑'],['',''],['',''],['c','•'],['',''],['bl','↙'],['bc','↓'],['br','↘']];
 
 const today = () => { const d = new Date(); return "'" + String(d.getFullYear()).slice(2) + ' ' + String(d.getMonth()+1).padStart(2,'0') + ' ' + String(d.getDate()).padStart(2,'0'); };
-const BASE = {starI:false, fb:0, upper:false, c3:'#ff7a2f', bst:'jasny', bsz:4.2, bspr:1, ol:false, olc:'#000000', olw:.09, shadow:0, dash:false, sq:1, ls:0, lh:1.08, glitch:0};
+const BASE = {ol2:null, olc2:null, olw2:null, starI:false, fb:0, upper:false, c3:'#ff7a2f', bst:'jasny', bsz:4.2, bspr:1, ol:false, olc:'#000000', olw:.09, shadow:0, dash:false, sq:1, ls:0, lh:1.08, glitch:0};
 PRESETS.forEach(p => p.s = Object.assign({}, BASE, p.s));
 /* ---------- faktury starego zdjęcia (tylko ręcznie, domyślnie wyłączone) ---------- */
 const TEXUI = [
@@ -755,7 +755,7 @@ $('styAll').onclick = () => { slides.forEach(s => { if (s === texOwner) return; 
   const b = $('styAll'); b.textContent = 'Ustawione na wszystkich ✓'; clearTimeout(styDone); styDone = setTimeout(() => { styDone = 0; b.textContent = 'Zastosuj styl na wszystkich'; styBtn(); }, 1300); };
 let texOwner = null;
 const texOf = s => s === texOwner ? fullPick(S) : (s.tex || null);
-function texSwap(){ const s = slides[cur] || null; slides.forEach(x => { if (!x.tex) x.tex = texPick(S); if (!('font' in x.tex)) Object.assign(x.tex, styPick(S)); if (!('fmt' in x.tex)) Object.assign(x.tex, fmtAuto(x)); }); if (s === texOwner) return; if (editing) { editing = null; edShow(); } if (texOwner) { texOwner.tex = fullPick(S); texOwner.ref = ref; } texOwner = s; if (s) { Object.assign(S, TEXDEF, s.tex); ref = refFor(s); } }
+function texSwap(){ const s = slides[cur] || null; slides.forEach(x => { if (!x.tex) x.tex = texPick(S); if (!('font' in x.tex)) Object.assign(x.tex, styPick(S)); if (!('fmt' in x.tex)) Object.assign(x.tex, fmtAuto(x)); }); if (s === texOwner) return; if (editing) { editing = null; edShow(); } if (texOwner) { texOwner.tex = fullPick(S); texOwner.ref = ref; } texOwner = s; if (s) { Object.assign(S, TEXDEF, {ol2:null, olc2:null, olw2:null}, s.tex); ref = refFor(s); } }
 const TEXGRP = {ziarno:['grain','tPaper'], kurz:['tDust','tDustV'], plamy:['tStain','tStainV'], swiatlo:['tLeak','tLeakV']};
 const cv = $('cv'), ctx = cv.getContext('2d');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -793,7 +793,7 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('button');
 $('panel').addEventListener('click', e => { const b = e.target.closest('.subs button'); if (b) setTab(b.closest('.pane').dataset.p, b.dataset.s); });
 
 /* ---------- sliders + toggles ---------- */
-const FX = [['glow','Podświetlenie',0,1,.01],['shadow','Cień pod napisem',0,1,.01],['olw','Grubość obrysu',.02,.25,.005],['glitch','Glitch RGB',0,1,.01]];
+const FX = [['glow','Podświetlenie',0,1,.01],['shadow','Cień pod napisem',0,1,.01],['olw','Obrys napisu',.02,.25,.005],['olw2','Obrys opisu',.02,.25,.005],['glitch','Glitch RGB',0,1,.01]];
 const LAY = [['hs','Wielkość napisu',3,16,.1],['cs','Wielkość opisu',1.8,6,.1],['sq','Szerokość liter',.5,1.2,.01],['ls','Odstęp liter',-.08,.3,.005],['lh','Odstęp wierszy',.75,1.6,.01]];
 const TOG = [['safe','Pokaż strefy ucięte w profilu i stories'],['ol','Obrys liter'],['lower','Małe litery'],['upper','Wielkie litery'],['bars','Pasy kinowe (góra i dół)'],['dash','Myślnik dialogowy'],['stamp','Datownik w rogu'],['num','Numer slajdu (1/6)']];
 const slider = ([k,n,mi,ma,st]) => `<div class="sl"><span>${n}</span><button data-r="${k}" aria-label="Przywróć: ${n}"></button><input type="range" id="r_${k}" data-k="${k}" min="${mi}" max="${ma}" step="${st}" aria-label="${n}"></div>`;
@@ -812,9 +812,10 @@ const RANGES = [...FX, ...TEX, ...LAY, ['bsz','Wielkość dymków',2.4,6,.1], ['
 const fmtVal = ([k,,mi,ma], v) => k === 'bspr' ? Math.round(v*100) + '%' : k === 'bsz' ? v.toFixed(1) : k === 'sq' || k === 'lh' ? Math.round(v*100) + '%' : k === 'ls' ? (v*100).toFixed(1) : k === 'hs' || k === 'cs' ? v.toFixed(1) : Math.round((v-mi)/(ma-mi)*100);
 document.addEventListener('input', e => {
   const k = e.target.dataset?.k; if (!k) return;
+  if (k === 'olw' || k === 'olw2') olFreeze(); if (k === 'ol' && e.target.type === 'checkbox') S.ol2 = null;
   S[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; changed(TEXK.includes(k));
 });
-document.addEventListener('change', e => { const k = e.target.dataset?.k; if (k && e.target.type === 'checkbox') { S[k] = e.target.checked; changed(); } });
+document.addEventListener('change', e => { const k = e.target.dataset?.k; if (k && e.target.type === 'checkbox') { if (k === 'ol') S.ol2 = null; S[k] = e.target.checked; changed(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const k = b.dataset.r; if (TEXK.includes(k)) { S[k] = 0; changed(true); return; } S[k] = ref[k] ?? S[k]; changed(); });
 $('tAll').onclick = () => { const ks = [...(TEXGRP[subOf.faktury] || TEXALL), 'tSeed']; slides.forEach(s => { if (s === texOwner) return; s.tex = Object.assign({}, TEXDEF, s.tex || {}); ks.forEach(k => s.tex[k] = S[k]); }); render(); histSoon(); thumbsSoon(); const b = $('tAll'); b.textContent = 'Ustawione ✓'; setTimeout(() => b.textContent = 'Na wszystkie slajdy', 1200); };
 $('tSeed').onclick = () => { let s; do { s = (Math.random() * 2e9) | 0; } while (s === S.tSeed); S.tSeed = s; changed(true); };
@@ -957,8 +958,13 @@ const COLORS = ['#ff8a2a','#fefe56','#ffd23f','#f6e27a','#f2d65a','#ffffff','#f4
 let cTarget = 'c1';
 $('sw').innerHTML = COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor ${c}"></button>`).join('') + '<label aria-label="Własny kolor"><input type="color" id="cpick"></label>';
 $('cseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cTarget = b.dataset.t; syncUI(); });
-$('sw').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; S[cTarget] = b.dataset.c; if (cTarget === 'olc') S.ol = true; changed(); });
-$('cpick').addEventListener('input', e => { S[cTarget] = e.target.value; if (cTarget === 'olc') S.ol = true; changed(); });
+/* obrys napisu i obrys opisu osobno; puste ol2/olc2/olw2 = jak napis */
+const OL2 = {ol2:'ol', olc2:'olc', olw2:'olw'};
+const olv = k => OL2[k] ? (S[k] ?? S[OL2[k]]) : S[k];
+const olFreeze = () => Object.entries(OL2).forEach(([a, b]) => { if (S[a] == null) S[a] = S[b]; });
+const setCol = v => { if (cTarget === 'olc') { olFreeze(); S.olc = v; S.ol = true; } else if (cTarget === 'olc2') { olFreeze(); S.olc2 = v; S.ol2 = true; } else S[cTarget] = v; changed(); };
+$('sw').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) setCol(b.dataset.c); });
+$('cpick').addEventListener('input', e => setCol(e.target.value));
 
 /* position */
 const POSB = [['tl',-45,'lewy górny róg'],['tc',0,'góra'],['tr',45,'prawy górny róg'],['cl',-90,'lewo, środek'],['c',null,'środek'],['cr',90,'prawo, środek'],['bl',-135,'lewy dolny róg'],['bc',180,'dół'],['br',135,'prawy dolny róg']];
@@ -971,7 +977,7 @@ $('fmtTop').onclick = () => setFmt({'1350':'1920', '1920':'1920w', '1920w':'1350
 $('fmt').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; setFmt(b.dataset.v); });
 
 function syncUI(){ styBtn();
-  RANGES.forEach(r => { const [k] = r, el = $('r_' + k); el.value = S[k]; const b = document.querySelector(`[data-r="${k}"]`); b.textContent = fmtVal(r, +S[k]); const rv = TEXK.includes(k) ? 0 : ref[k]; b.classList.toggle('ch', rv !== undefined && Math.abs(rv - S[k]) > 1e-6); });
+  RANGES.forEach(r => { const [k] = r, el = $('r_' + k), v = olv(k); el.value = v; const b = document.querySelector(`[data-r="${k}"]`); b.textContent = fmtVal(r, +v); const rv = TEXK.includes(k) ? 0 : OL2[k] ? (ref[k] ?? ref[OL2[k]]) : ref[k]; b.classList.toggle('ch', rv != null && Math.abs(rv - v) > 1e-6); });
   document.querySelectorAll('#tside button').forEach(b => b.classList.toggle('on', b.dataset.v === S.tSide));
   document.querySelectorAll('#ovlChips [data-ov]').forEach(b => b.classList.toggle('on', b.dataset.ov === S.ovl));
   document.querySelectorAll('[data-tv]:not(.ovl)').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === (S[g.dataset.tv] | 0))));
@@ -980,8 +986,8 @@ function syncUI(){ styBtn();
   document.querySelectorAll('#fseg button').forEach(b => b.classList.toggle('on', b.dataset.t === fTarget));
   document.querySelectorAll('#fonts [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === S[fTarget]));
   document.querySelectorAll('#cseg button').forEach(b => b.classList.toggle('on', b.dataset.t === cTarget));
-  document.querySelectorAll('#sw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === String(S[cTarget]).toLowerCase()));
-  $('cpick').value = /^#[0-9a-f]{6}$/i.test(S[cTarget]) ? S[cTarget] : '#ffffff';
+  document.querySelectorAll('#sw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === String(olv(cTarget)).toLowerCase()));
+  $('cpick').value = /^#[0-9a-f]{6}$/i.test(olv(cTarget)) ? olv(cTarget) : '#ffffff';
   document.querySelectorAll('#pos [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === S.pos));
   document.querySelectorAll('#fmt button').forEach(b => b.classList.toggle('on', b.dataset.v === fmtKey()));
   document.documentElement.style.setProperty('--ar', `1080 / ${S.fmt}`);
@@ -1194,7 +1200,7 @@ function renderLayers(){
   $('selBox').style.display = L ? '' : 'none'; $('noSel').style.display = L ? 'none' : '';
   if (L) { $('r_k').value = L.k; $('kVal').textContent = Math.round(L.k * 100) + '%'; $('selName').textContent = L.t === 'bub' ? 'dymki' : L.t === 'cap' ? 'opis' : 'napis'; }
 }
-function select(id){ sel = id; renderLayers(); render(); }
+function select(id){ sel = id; const L = id && getL(id); if (L && /^olc/.test(cTarget)) { cTarget = L.t === 'cap' ? 'olc2' : 'olc'; syncUI(); } renderLayers(); render(); }
 $('layers').addEventListener('focusin', e => { const t = e.target.closest('[data-lt]'); if (t && sel !== t.dataset.lt) { sel = t.dataset.lt; $('layers').querySelectorAll('.lay').forEach(r => r.classList.toggle('on', r.dataset.id === sel)); const L = getL(sel); $('selBox').style.display = ''; $('noSel').style.display = 'none'; $('r_k').value = L.k; $('kVal').textContent = Math.round(L.k*100) + '%'; $('selName').textContent = L.t === 'cap' ? 'opis' : 'napis'; render(); } });
 $('layers').addEventListener('input', e => { const t = e.target.closest('[data-lt]'); if (!t) return; const L = getL(t.dataset.lt); if (!L) return; L.text = t.value; fitTA(t); render(); histSoon(); snap(); thumbsSoon(); });
 $('layers').addEventListener('click', e => {
@@ -1567,7 +1573,7 @@ const clampF = v => Number.isFinite(+v) ? Math.min(.97, Math.max(.03, +v)) : .5;
 function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
   c.clearRect(0,0,W,H);
   const k = W / 1080;
-  if (s && s !== texOwner && s.tex) st = Object.assign({}, st, s.tex);
+  if (s && s !== texOwner && s.tex) st = Object.assign({}, st, {ol2:null, olc2:null, olw2:null}, s.tex);
   if (s) { if (st.win && H > W * 1.5) { const wh = Math.round(W * 4 / 5), y0 = Math.round((H - wh) / 2); c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.rect(0, y0, W, wh); c.clip(); c.translate(0, y0); rawPhoto(c, s, W, wh); c.restore(); } else rawPhoto(c, s, W, H); if (noText) return; } else { const bg = c.createLinearGradient(0,0,W,H); bg.addColorStop(0,'#3b4a48'); bg.addColorStop(1,'#151f1e'); c.fillStyle = bg; c.fillRect(0,0,W,H); }
   if (noText) return;
   if (st.bars) { const bh = Math.round(H * .11); c.fillStyle = '#000'; c.fillRect(0, 0, W, bh); c.fillRect(0, H - bh, W, bh); }
@@ -1601,16 +1607,17 @@ function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
     c.textAlign = al; c.textBaseline = 'top';
     c.font = fontStr(M.key, M.px); c.letterSpacing = `${M.ls}px`;
     const col = L.bg === 'solid' ? (isLight(M.color) ? '#111111' : '#ffffff') : M.color;
-    let stx = L.bg === 'solid' ? Object.assign({}, st, {shadow:0, ol:false}) : st; const ffb = FONTS[M.key]?.fb || 0; if (ffb > (stx.fb || 0)) stx = Object.assign({}, stx, {fb: ffb});
+    let stx = M.head ? st : Object.assign({}, st, {ol: st.ol2 ?? st.ol, olc: st.olc2 ?? st.olc, olw: st.olw2 ?? st.olw}); if (L.bg === 'solid') stx = Object.assign({}, stx, {shadow:0, ol:false}); const ffb = FONTS[M.key]?.fb || 0; if (ffb > (stx.fb || 0)) stx = Object.assign({}, stx, {fb: ffb});
     glowText(c, M.lines, lx, top, M.lh, col, L.bg === 'solid' ? 0 : (M.head ? st.glow : st.glow * .8), L.bg ? 0 : (M.head ? st.glitch : st.glitch * .5), W, M.sq, stx);
     c.letterSpacing = '0px'; c.restore();
     outBoxes && outBoxes.push({id:L.id, cx:p.cx, cy:p.cy, w:M.w, h:M.h, r:L.auto ? 0 : (L.r || 0), x0:p.cx - M.w/2, x1:p.cx + M.w/2, y0:p.cy - M.h/2, y1:p.cy + M.h/2, al});
   });
   if (st.stamp && String(st.stampTxt || today()).trim()) {
     const sp = W * 0.032; c.font = `${sp}px DSEG7, monospace`; c.textAlign = 'right'; c.textBaseline = 'alphabetic';
-    glowText(c, [String(st.stampTxt || today()).trim()], W - m*0.8, H - m*0.7, 0, st.c2, Math.max(st.glow, .5), 0, W, 1, st);
+    const st2 = Object.assign({}, st, {ol: st.ol2 ?? st.ol, olc: st.olc2 ?? st.olc, olw: st.olw2 ?? st.olw});
+    glowText(c, [String(st.stampTxt || today()).trim()], W - m*0.8, H - m*0.7, 0, st.c2, Math.max(st.glow, .5), 0, W, 1, st2);
   }
-  if (st.num && n > 1) { const np = W * 0.026; c.font = fontStr(st.font2, np); c.textAlign = 'right'; c.textBaseline = 'top'; glowText(c, [`${i+1}/${n}`], W - m*0.8, m*0.7, 0, st.c2, st.glow*0.7, 0, W, 1, st); }
+  if (st.num && n > 1) { const np = W * 0.026; c.font = fontStr(st.font2, np); c.textAlign = 'right'; c.textBaseline = 'top'; glowText(c, [`${i+1}/${n}`], W - m*0.8, m*0.7, 0, st.c2, st.glow*0.7, 0, W, 1, Object.assign({}, st, {ol: st.ol2 ?? st.ol, olc: st.olc2 ?? st.olc, olw: st.olw2 ?? st.olw})); }
   drawTex(c, W, H, st, i);
   drawTear(c, W, H, st, i);
   if (st.grain > 0) { c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = st.grain * 0.35; const t = 256 * k * 1.4; for (let gx = 0; gx < W; gx += t) for (let gy = 0; gy < H; gy += t) c.drawImage(grainTile, gx, gy, t, t); c.restore(); }
