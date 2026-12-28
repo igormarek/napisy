@@ -28,7 +28,7 @@ button:disabled{opacity:.35;cursor:default}
 input[type=text],textarea{width:100%;font:16px/1.4 "Inter Tight",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 textarea{resize:none}
 #app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "stage" "strip" "side"}
-#top{grid-area:top;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 6px) 10px 6px;background:var(--bar);border-bottom:1px solid var(--line)}
+#top{grid-area:top;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 12px) 10px 6px;background:var(--bar);border-bottom:1px solid var(--line)}
 #top .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 #top .ib svg{width:22px;height:22px}
 #count{flex:1;text-align:center;font-size:14px;color:var(--mute)}
@@ -46,7 +46,7 @@ textarea{resize:none}
 #strip::-webkit-scrollbar{display:none}
 .th{flex:none;width:62px;aspect-ratio:var(--ar,4/5);border-radius:5px;overflow:hidden;position:relative;border:2px solid transparent;background:#000;opacity:.6}
 .th.sel{border-color:var(--acc);opacity:1}
-.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th img{width:100%;height:100%;object-fit:cover;display:block}.th .vb{position:absolute;left:4px;top:4px;font-size:10px;line-height:1;padding:3px 4px;border-radius:5px;background:rgba(0,0,0,.6);color:#fff}#gal video{width:100%;display:block;margin-bottom:8px;border-radius:8px}
 .th .x{position:absolute;left:2px;top:2px;min-width:24px;height:24px;line-height:24px;text-align:center;font-size:14px;box-shadow:0 0 0 1.5px var(--acc);font-weight:700;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:0 5px}.th .x.arm{background:#e5483b;font-size:10px}
 .th span.n{position:absolute;right:2px;bottom:2px;font-size:10px;background:rgba(0,0,0,.7);padding:0 4px;border-radius:4px}
 .add{flex:none;width:46px;aspect-ratio:var(--ar,4/5);border-radius:5px;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--mute);font-size:24px;font-weight:300}
@@ -191,7 +191,7 @@ body.editing .card .ed{display:none}
 
 /* --- układ jak w Lightroomie --- */
 #app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto}
-#top{gap:2px;padding:calc(var(--st) + 4px) 8px 4px}
+#top{gap:2px;padding:calc(var(--st) + 12px) 8px 4px}
 #top .ib{width:40px;height:40px}
 #top .ib.sm{width:30px}
 #fsBtn{display:none!important}
@@ -225,6 +225,7 @@ body.editing .card .ed{display:none}
 .card{width:92px}.card canvas{width:92px;height:115px}
 #strip{grid-area:auto;background:transparent;border:0;padding:2px 0}
 #strip .th{width:78px}#strip .add{width:60px}
+#sbFix{position:fixed;top:0;left:0;right:0;height:calc(var(--st) + 12px);background:var(--bar);z-index:40}body.fs #sbFix,body.kb #sbFix{display:none}
 .tbtns{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;gap:8px}
 .pane{position:relative;height:100%}
 .txg .seg{margin:0 0 6px}
@@ -239,6 +240,7 @@ body.editing .card .ed{display:none}
 </style>
 </head>
 <body>
+<div id="sbFix" aria-hidden="true"></div>
 <div id="app">
   <header id="top">
     <button class="ib" id="undo" aria-label="Cofnij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -405,7 +407,7 @@ body.editing .card .ed{display:none}
   <div class="edmid"><textarea id="edTa" rows="2" aria-label="Treść napisu" placeholder="Napisz coś…"></textarea></div>
   <div class="edbot"><div class="edsz"><span style="font-size:12px">A</span><input type="range" id="edK" min="0.4" max="3" step="0.01" aria-label="Wielkość napisu"><span style="font-size:20px">A</span></div><div class="edrow" id="edFonts"></div><div class="edrow cols" id="edCols"></div></div>
 </div>
-<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="file" accept="image/*,video/*" multiple hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {
@@ -964,8 +966,8 @@ $('sw').addEventListener('click', e => { const b = e.target.closest('[data-c]');
 $('cpick').addEventListener('input', e => { S[cTarget] = e.target.value; if (cTarget === 'olc') S.ol = true; changed(); });
 
 /* position */
-const POSB = [['tl','↖'],['tc','↑'],['tr','↗'],['',''],['c','•'],['',''],['bl','↙'],['bc','↓'],['br','↘']];
-$('pos').innerHTML = POSB.map(([k,a]) => k ? `<button data-p="${k}" aria-label="pozycja ${k}">${a}</button>` : '<span></span>').join('');
+const POSB = [['tl',-45,'lewy górny róg'],['tc',0,'góra'],['tr',45,'prawy górny róg'],['cl',-90,'lewo, środek'],['c',null,'środek'],['cr',90,'prawo, środek'],['bl',-135,'lewy dolny róg'],['bc',180,'dół'],['br',135,'prawy dolny róg']];
+$('pos').innerHTML = POSB.map(([k,a,n]) => `<button data-p="${k}" aria-label="${n}">${a === null ? '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>' : `<svg viewBox="0 0 24 24" width="20" height="20" style="transform:rotate(${a}deg)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`}</button>`).join('');
 $('pos').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.pos = b.dataset.p; slides.forEach(s => s.layers.forEach(L => { if (L.t !== 'bub') L.auto = true; })); changed(); });
 const fmtKey = () => String(S.fmt) === '1920' ? (S.win ? '1920w' : '1920') : '1350';
 function setFmt(v){ S.win = v === '1920w'; S.fmt = v === '1350' ? '1350' : '1920'; changed(); }
@@ -1029,21 +1031,62 @@ let idbP = null, wt = 0, restored = false;
 function idb(){ if (!idbP) idbP = new Promise((res, rej) => { try { const r = indexedDB.open('retroNapisyPraca', 1); r.onupgradeneeded = () => r.result.createObjectStore('w'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return idbP; }
 async function idbSet(k, v){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('w', 'readwrite'); t.objectStore('w').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function idbGet(k){ const d = await idb(); return new Promise((res, rej) => { const r = d.transaction('w').objectStore('w').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-function workSoon(){ if (!restored) return; clearTimeout(wt); wt = setTimeout(() => idbSet('praca', {cur, slides: slides.map(s => ({blob:s.blob, layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))}).catch(() => {}), 500); }
+function workSoon(){ if (!restored) return; clearTimeout(wt); wt = setTimeout(() => idbSet('praca', {cur, slides: slides.map(s => ({blob:s.blob, vid:!!s.vid, layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))}).catch(() => {}), 500); }
 async function restoreWork(){
   try {
     const w = await Promise.race([idbGet('praca'), new Promise(r => setTimeout(() => r(null), 4000))]);
     if (!w || !w.slides?.length || slides.length) return;
-    const arr = await Promise.all(w.slides.map(x => new Promise(res => { if (!x.blob) return res(null); const url = URL.createObjectURL(x.blob), img = new Image(); img.onload = () => res({blob:x.blob, img, url, layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null, tex:x.tex || null}); img.onerror = () => res(null); img.src = url; })));
+    const arr = await Promise.all(w.slides.map(x => new Promise(res => { if (!x.blob) return res(null); if (x.vid || (x.blob.type || '').startsWith('video/')) return loadVid(x.blob, {layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null, tex:x.tex || null}).then(res); const url = URL.createObjectURL(x.blob), img = new Image(); img.onload = () => res({blob:x.blob, img, url, layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null, tex:x.tex || null}); img.onerror = () => res(null); img.src = url; })));
     slides = arr.filter(Boolean); cur = Math.min(w.cur || 0, Math.max(0, slides.length - 1));
     refresh(true);
   } catch (e) {} finally { restored = true; }
 }
 
+/* ---------- wideo jako slajd ---------- */
+function loadVid(blob, extra){ return new Promise(res => {
+  const url = URL.createObjectURL(blob), v = document.createElement('video'); let ok = false;
+  v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+  const fail = () => { if (!ok) { ok = true; res(null); } };
+  v.addEventListener('loadeddata', () => { if (ok) return; v.width = v.videoWidth; v.height = v.videoHeight;
+    const grab = () => { if (ok) return; ok = true; let thumb = ''; try { const c = document.createElement('canvas'), k = 240 / Math.max(v.videoWidth, v.videoHeight); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); thumb = c.toDataURL('image/jpeg', .7); } catch (e) {}
+      res(Object.assign({img: v, url, blob, vid: true, thumb}, extra)); };
+    v.addEventListener('seeked', grab, {once: true}); try { v.currentTime = Math.min(.15, (v.duration || 1) / 2); } catch (e) { grab(); } setTimeout(grab, 1500); }, {once: true});
+  v.addEventListener('error', fail, {once: true}); setTimeout(fail, 20000);
+  v.src = url; v.load(); }); }
+let vidRaf = 0;
+function vidPlay(){ cancelAnimationFrame(vidRaf); slides.forEach((s, i) => { if (s.vid && i !== cur && !s.rec) s.img.pause(); }); const s = slides[cur];
+  if (!s || !s.vid || reel.on || s.rec) return; s.img.muted = true; s.img.loop = true; s.img.play().catch(() => {});
+  const loop = () => { if (slides[cur] !== s || s.rec) return; if (!document.hidden && !s.img.paused) render(); vidRaf = requestAnimationFrame(loop); }; vidRaf = requestAnimationFrame(loop); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) vidPlay(); });
+document.addEventListener('pointerdown', () => { const s = slides[cur]; if (s && s.vid && s.img.paused && !s.rec) s.img.play().catch(() => {}); }, {passive: true});
+/* nagranie slajdu-wideo z napisami (z dźwiękiem), trwa tyle co film */
+async function renderVideo(i, onP){
+  const s = slides[i], v = s.img; if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('nomr');
+  await document.fonts.ready;
+  const H = +S.fmt, c = document.createElement('canvas'); c.width = 1080; c.height = H; const cx = c.getContext('2d'), stream = c.captureStream(30);
+  s.rec = true; cancelAnimationFrame(vidRaf); v.pause();
+  try { const AC = window.AudioContext || window.webkitAudioContext; window._vac = window._vac || new AC(); if (!s.srcNode) { s.srcNode = window._vac.createMediaElementSource(v); s.dest = window._vac.createMediaStreamDestination(); s.srcNode.connect(s.dest); } await window._vac.resume(); s.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr)); } catch (e) {}
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(stream, type ? {mimeType: type, videoBitsPerSecond: 10e6} : {}), chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => rec.onstop = r);
+  v.loop = false; v.currentTime = 0; await new Promise(r => { v.addEventListener('seeked', r, {once: true}); setTimeout(r, 1500); });
+  draw(cx, s, i, slides.length, 1080, H, S, false);
+  rec.start(500); v.muted = false; await v.play().catch(() => {});
+  await new Promise(r => { const tick = () => { draw(cx, s, i, slides.length, 1080, H, S, false); onP && onP(v.duration ? v.currentTime / v.duration : 0); if (!v.ended && !v.paused) requestAnimationFrame(tick); else r(); }; tick(); });
+  rec.stop(); await done; stream.getTracks().forEach(tr => tr.stop());
+  v.muted = true; v.loop = true; s.rec = false; vidPlay();
+  const mt = (type || 'video/webm').split(';')[0]; return {blob: new Blob(chunks, {type: mt}), ext: mt.includes('mp4') ? 'mp4' : 'webm'};
+}
+async function slideFile(i, label){ const s = slides[i];
+  if (!s.vid) return {blob: await renderBlob(i), name: `karuzela_${pad(i)}.jpg`, type: 'image/jpeg'};
+  const r = await renderVideo(i, q => msg(`${label || 'Nagrywam wideo'}… ${Math.round(q * 100)}% (trwa tyle, co film)`));
+  return {blob: r.blob, name: `karuzela_${pad(i)}.${r.ext}`, type: r.blob.type}; }
+
 /* ---------- photos ---------- */
 function addFiles(files){
-  const list = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
-  Promise.all(list.map(f => new Promise(res => {
+  const list = [...files].filter(f => f.type.startsWith('image/') || f.type.startsWith('video/') || /\.(jpe?g|png|webp|heic|mov|mp4|m4v)$/i.test(f.name));
+  Promise.all(list.map(f => (f.type.startsWith('video/') || /\.(mov|mp4|m4v)$/i.test(f.name)) ? loadVid(f, {layers:newSlideLayers(), ox:0, oy:0, zoom:1, tex:texPick(TEXDEF)}) : new Promise(res => {
     const url = URL.createObjectURL(f), img = new Image();
     img.onload = () => res({img, url, blob:f, layers:newSlideLayers(), ox:0, oy:0, zoom:1, tex:texPick(TEXDEF)});
     img.onerror = () => res(null);
@@ -1062,8 +1105,8 @@ $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.v
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
 
-function refresh(pushHist){ texSwap(); if (typeof fxSync === 'function') try { fxSync(); } catch (e) {}
-  $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" aria-label="Slajd ${i+1}"><img src="${s.url}" alt=""><span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
+function refresh(pushHist){ texSwap(); vidPlay(); if (typeof fxSync === 'function') try { fxSync(); } catch (e) {}
+  $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" aria-label="Slajd ${i+1}"><img src="${s.thumb || s.url}" alt="">${s.vid ? '<span class="vb">▶︎</span>' : ''}<span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
   $('strip').querySelector('.sel')?.scrollIntoView({inline:'nearest', block:'nearest'});
   const s = slides[cur];
   if (sel && !getL(sel)) sel = null;
@@ -1094,7 +1137,7 @@ $('left').onclick = () => move(-1); $('right').onclick = () => move(1);
 $('askNo').onclick = () => $('ask').classList.remove('on');
 $('ask').addEventListener('click', e => { if (e.target.id === 'ask') $('ask').classList.remove('on'); });
 $('askYes').onclick = () => { $('ask').classList.remove('on'); $('del').click(); };
-$('del').onclick = () => { const s = slides.splice(cur,1)[0]; if (s) URL.revokeObjectURL(s.url); cur = Math.max(0, Math.min(cur, slides.length-1)); sel = null; refresh(true); };
+$('del').onclick = () => { const s = slides.splice(cur,1)[0]; if (s) { URL.revokeObjectURL(s.url); if (s.vid) s.img.pause(); } cur = Math.max(0, Math.min(cur, slides.length-1)); sel = null; refresh(true); };
 $('zoom').addEventListener('input', e => { if (slides[cur]) { slides[cur].zoom = +e.target.value; syncUI(); render(); histSoon(); } });
 document.querySelector('[data-z]').onclick = () => { if (slides[cur]) { Object.assign(slides[cur], {zoom:1, ox:0, oy:0}); syncUI(); render(); histSoon(); } };
 document.addEventListener('keydown', e => {
@@ -1320,7 +1363,7 @@ $('stage').addEventListener('pointermove', e => {
 function photoRect(s){ const W = 1080, H = +S.fmt, win = S.win && H > W * 1.5, hh = win ? Math.round(W * 4 / 5) : H, y0 = win ? Math.round((H - hh) / 2) : 0, img = s.img, sc = Math.max(W / img.width, hh / img.height) * s.zoom, dw = img.width * sc, dh = img.height * sc;
   return {x: (W - dw) / 2 * (1 + s.ox), y: y0 + (hh - dh) / 2 * (1 + s.oy), dw, dh, hh, y0}; }
 function showGhost(s){ const gh = $('ghost'), q = photoRect(s), cr = cv.getBoundingClientRect(), sr = $('stage').getBoundingClientRect(), k = cr.width / 1080;
-  if (gh.dataset.src !== s.url) { gh.src = s.url; gh.dataset.src = s.url; }
+  const gsrc = s.thumb || s.url; if (gh.dataset.src !== gsrc) { gh.src = gsrc; gh.dataset.src = gsrc; }
   Object.assign(gh.style, {left: (cr.left - sr.left + q.x * k) + 'px', top: (cr.top - sr.top + q.y * k) + 'px', width: q.dw * k + 'px', height: q.dh * k + 'px'}); gh.classList.add('on'); ghostOn = true; }
 let ghostOn = false;
 const end = e => { $('ghost').classList.remove('on'); if (ghostOn) { ghostOn = false; render(); }
@@ -1491,6 +1534,7 @@ function lineBg(c, M, L, lx, top){
 }
 function rawPhoto(c, s, W, H){ if (fxOn(s.fx)) { c.drawImage(fxPhoto(s, W, H), 0, 0, W, H); return; } rawPhoto0(c, s, W, H); }
 function rawPhoto0(c, s, W, H){ const img = s.img, sc = Math.max(W/img.width, H/img.height) * s.zoom, dw = img.width*sc, dh = img.height*sc; c.fillStyle = '#0a0a0a'; c.fillRect(0,0,W,H); c.drawImage(img, (W-dw)/2 * (1 + s.ox), (H-dh)/2 * (1 + s.oy), dw, dh); }
+const clampF = v => Number.isFinite(+v) ? Math.min(.97, Math.max(.03, +v)) : .5;
 function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
   c.clearRect(0,0,W,H);
   const k = W / 1080;
@@ -1499,20 +1543,20 @@ function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
   if (noText) return;
   if (st.bars) { const bh = Math.round(H * .11); c.fillStyle = '#000'; c.fillRect(0, 0, W, bh); c.fillRect(0, H - bh, W, bh); }
   const Ls = s ? s.layers : [Object.assign(newText('head', 'twój napis tutaj'), {id:'demo'})];
-  const m = W * 0.075, pos = st.pos || 'bl', autoAl = pos === 'tl' || pos === 'bl' ? 'left' : pos === 'br' || pos === 'tr' ? 'right' : 'center';
+  const m = W * 0.075, pos = st.pos || 'bl', autoAl = pos[1] === 'l' ? 'left' : pos[1] === 'r' ? 'right' : 'center';
   const Ms = Ls.map(L => L.t === 'bub' ? bubMeasure(c, L, W, st) : textMeasure(c, L, W, st));
   const autos = Ls.map((L,j) => j).filter(j => Ls[j].t !== 'bub' && Ls[j].auto && Ms[j].lines.length);
   const gapOf = (a, b) => Ms[b].head ? Ms[a].px * .5 : Ms[b].px * .9;
   let total = 0; autos.forEach((j,q) => { total += Ms[j].h + (q ? gapOf(autos[q-1], j) : 0); });
   const stampRoom = st.stamp && pos[0] === 'b' ? W*0.06 : 0;
-  let ay = pos[0] === 't' ? m : pos === 'c' ? (H - total)/2 : H - m - total - stampRoom;
+  let ay = pos[0] === 't' ? m : pos[0] === 'c' ? (H - total)/2 : H - m - total - stampRoom;
   const place = {};
   autos.forEach((j,q) => { if (q) ay += gapOf(autos[q-1], j); const w = Ms[j].w; const cx = autoAl === 'left' ? m + w/2 : autoAl === 'right' ? W - m - w/2 : W/2; place[j] = {cx, cy: ay + Ms[j].h/2, al:autoAl}; ay += Ms[j].h; });
   Ls.forEach((L,j) => {
     const M = Ms[j];
     if (L.t === 'bub') {
       if (!M.items.length && !M.metaH) return;
-      const bw = W * .88, cx = L.auto ? W/2 : L.x * W, cy = L.auto ? (L.bpos === 'tc' ? W*.1 + M.h/2 : L.bpos === 'bc' ? H - W*.1 - M.h/2 : H/2) : L.y * H;
+      const bw = W * .88, cx = L.auto ? W/2 : clampF(L.x) * W, cy = L.auto ? (L.bpos === 'tc' ? W*.1 + M.h/2 : L.bpos === 'bc' ? H - W*.1 - M.h/2 : H/2) : clampF(L.y) * H;
       c.save(); c.translate(cx, cy); c.rotate(L.r || 0); c.translate(-W/2, -cy);
       drawBubbles(c, Object.assign({}, L, {x:.5}), M, W, cy - M.h/2, st);
       c.restore();
@@ -1520,7 +1564,7 @@ function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
       return;
     }
     if (!M.lines.length) return;
-    const p = L.auto ? place[j] : {cx:L.x * W, cy:L.y * H, al:L.al || 'center'};
+    const p = L.auto ? place[j] : {cx:clampF(L.x) * W, cy:clampF(L.y) * H, al:L.al || 'center'};
     if (!p) return;
     const al = p.al, top = -M.h/2, lx = al === 'left' ? -M.w/2 : al === 'right' ? M.w/2 : 0;
     c.save(); c.translate(p.cx, p.cy); c.rotate(L.auto ? 0 : (L.r || 0));
@@ -1638,7 +1682,7 @@ function blurCv(src, W, H, rx, ry){
   const out = mkCv(W, H), oc = out.getContext('2d'); oc.imageSmoothingQuality = 'high'; oc.drawImage(sm, 0, 0, W, H); return out;
 }
 function fxPhoto(s, W, H){
-  const f = Object.assign({}, FXD, s.fx), key = [s.url, W, H, s.zoom, s.ox, s.oy, f.m, f.a, f.sat, f.dim].join('|');
+  const f = Object.assign({}, FXD, s.fx), key = [s.url, s.vid ? Math.round(s.img.currentTime * 24) : 0, W, H, s.zoom, s.ox, s.oy, f.m, f.a, f.sat, f.dim].join('|');
   s._fx = s._fx || {}; const ck = W + 'x' + H; if (s._fx[ck] && s._fx[ck].key === key) return s._fx[ck].cv;
   const src = mkCv(W, H); rawPhoto0(src.getContext('2d'), s, W, H);
   const r = f.a * W * .055; let out;
@@ -1699,24 +1743,30 @@ async function save(name, blob){
   try { await downloads.save({filename:name, data:blob}); msg('Zapisane: ' + name); }
   catch (e) { msg(e?.code === 'declined' ? 'Anulowane.' : 'Nie udało się zapisać pliku (' + (e?.code || 'błąd') + ').'); }
 }
-$('dlOne').onclick = async () => { if (!slides[cur]) return; await document.fonts.ready; save(`karuzela_${pad(cur)}.jpg`, await renderBlob(cur)); };
+$('dlOne').onclick = async () => { if (!slides[cur]) return; await document.fonts.ready;
+  if (slides[cur].vid) { try { const f = await slideFile(cur); msg(''); await shareFile(f); } catch (e) { msg('Nie udało się nagrać wideo w tej przeglądarce.'); } return; }
+  save(`karuzela_${pad(cur)}.jpg`, await renderBlob(cur)); };
+async function shareFile(f){ if (downloads) { try { await downloads.save({filename: f.name, data: f.blob}); msg('Zapisane: ' + f.name); return; } catch (e) { if (e?.code === 'declined') { msg('Anulowane.'); return; } } }
+  const file = new File([f.blob], f.name, {type: f.type});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); msg(''); $('sheet').classList.remove('on'); return; } } catch (e) { if (e?.name === 'AbortError') { msg('Anulowane.'); return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); msg('Plik pobrany: ' + f.name); }
 $('dlAll').onclick = async () => {
   if (!slides.length) return;
   if (typeof JSZip === 'undefined') { msg('Nie wczytała się biblioteka ZIP. Zapisuj slajdy pojedynczo.'); return; }
   await document.fonts.ready; msg('Składam slajdy…');
   const zip = new JSZip();
-  for (let i = 0; i < slides.length; i++) { zip.file(`karuzela_${pad(i)}.jpg`, await renderBlob(i)); msg(`Składam slajdy… ${i+1} z ${slides.length}`); }
+  for (let i = 0; i < slides.length; i++) { const f = await slideFile(i, `Slajd ${i+1}: nagrywam wideo`); zip.file(f.name, f.blob); msg(`Składam slajdy… ${i+1} z ${slides.length}`); }
   save('karuzela.zip', await zip.generateAsync({type:'blob'}));
 };
 $('outClose').onclick = () => $('out').classList.remove('on');
 $('dlPhotos').onclick = async () => {
   if (!slides.length) return; await document.fonts.ready; msg('Przygotowuję slajdy…');
-  const blobs = []; for (let i = 0; i < slides.length; i++) blobs.push(await renderBlob(i));
-  const files = blobs.map((b, i) => new File([b], `karuzela_${pad(i)}.jpg`, {type: 'image/jpeg'}));
+  const fl = []; try { for (let i = 0; i < slides.length; i++) fl.push(await slideFile(i, `Slajd ${i+1}: nagrywam wideo`)); } catch (e) { msg('Nie udało się nagrać wideo w tej przeglądarce.'); return; }
+  const files = fl.map(f => new File([f.blob], f.name, {type: f.type}));
   try { if (navigator.canShare && navigator.canShare({files})) { await navigator.share({files}); msg(''); $('sheet').classList.remove('on'); return; } } catch (e) { if (e?.name === 'AbortError') { msg('Anulowane.'); return; } }
-  $('gal').innerHTML = blobs.map((b, i) => `<img src="${URL.createObjectURL(b)}" alt="Slajd ${i + 1}">`).join(''); $('galWrap').classList.add('on'); $('sheet').classList.remove('on'); msg('');
+  $('gal').innerHTML = fl.map((f, i) => f.type.startsWith('video/') ? `<video src="${URL.createObjectURL(f.blob)}" controls playsinline></video>` : `<img src="${URL.createObjectURL(f.blob)}" alt="Slajd ${i + 1}">`).join(''); $('galWrap').classList.add('on'); $('sheet').classList.remove('on'); msg('');
 };
-$('galClose').onclick = () => { $('galWrap').classList.remove('on'); $('gal').querySelectorAll('img').forEach(im => URL.revokeObjectURL(im.src)); $('gal').innerHTML = ''; };
+$('galClose').onclick = () => { $('galWrap').classList.remove('on'); $('gal').querySelectorAll('img,video').forEach(im => URL.revokeObjectURL(im.src)); $('gal').innerHTML = ''; };
 
 /* ---------- keep texts across reloads ---------- */
 function snap(){ window.claude?.hot?.snapshot?.(() => ({texts: slides.map(s => ({layers:cloneLayers(s.layers)})), bulk: $('bulk').value, tab})); }
