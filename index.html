@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Napisy">
 <meta name="theme-color" content="#0f1c1b">
 <title>Retro napisy na karuzele</title>
-<meta name="claude:search" content="Edytor napisów na karuzele Instagram w formie aplikacji na telefon: duży podgląd, pasek slajdów i narzędzia w zakładkach na dole. Napisy są warstwami, które przesuwa się, obraca i skaluje palcami z przyciąganiem do linii pomocniczych i koszem, jak w edycji Stories. Retro style napisów z podświetleniem, obrysem, ziarnem i datownikiem, dymki wiadomości (także jedna pod drugą), nagłówki inspirowane filmami (Nienawiść, Drive, Twin Peaks i inne), wyróżnianie słów kolorem, zapis do Zdjęć, faktury starego zdjęcia (ziarno, papier, kurz, plamki, prześwietlenia), pełny ekran, cofanie i własne presety. Formaty 4:5 (post), 9:16 (stories) i stories z poziomym kadrem kinowym 5:4 na czarnym tle. Napisy do rolek słowo po słowie: rozpoznawanie mowy, animacje, eksport MP4 i SRT. Eksport do JPG lub ZIP.">
+<meta name="claude:search" content="Edytor napisów na karuzele Instagram w formie aplikacji na telefon: duży podgląd, pasek slajdów i narzędzia w zakładkach na dole. Napisy są warstwami, które przesuwa się, obraca i skaluje palcami z przyciąganiem do linii pomocniczych i koszem, jak w edycji Stories. Retro style napisów z podświetleniem, obrysem, ziarnem i datownikiem, dymki wiadomości (także jedna pod drugą), nagłówki inspirowane filmami (Nienawiść, Drive, Twin Peaks i inne), wyróżnianie słów kolorem, zapis do Zdjęć, faktury starego zdjęcia (ziarno, papier, kurz, plamki, prześwietlenia), pełny ekran, cofanie i własne presety. Formaty 4:5 (post), 9:16 (stories) i stories z poziomym kadrem kinowym 5:4 na czarnym tle. Slajdem może być też wideo: napisy i dymki na filmie, zapis MP4 z dźwiękiem. Eksport do JPG lub ZIP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;0,800;1,500;1,600;1,700&family=Outfit:wght@300;400&family=Pathway+Gothic+One&family=Unbounded:wght@800&family=Syncopate:wght@400;700&family=Lexend+Exa:wght@900&family=Mr+Dafoe&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=IM+Fell+English+SC&family=Alfa+Slab+One&family=Gloock&family=Oswald:wght@600&family=Bodoni+Moda:opsz,wght@6..96,900&family=Rubik:wght@800&family=Anton&family=Permanent+Marker&family=Caveat+Brush&family=Archivo+Narrow:wght@400;600;700&family=Archivo+Black&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Space+Mono:wght@400;700&family=Share+Tech+Mono&family=Instrument+Serif:ital@0;1&family=Abril+Fatface&family=Playfair+Display:ital,wght@1,700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,800;1,600&family=Shrikhand&family=Righteous&family=Limelight&family=Poiret+One&family=Monoton&family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -187,7 +187,7 @@ body.editing .card .ed{display:none}
 .txg .seg{display:flex;flex-wrap:wrap}
 .fmtb{border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;color:var(--ink,#eee);background:transparent;min-width:44px}
 #ghost{position:absolute;opacity:0;pointer-events:none;z-index:0;max-width:none;transition:opacity .15s}#ghost.on{opacity:.35}#cv{position:relative;z-index:1}
-.rph{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.rw{background:var(--bg);border:1px solid var(--line);border-radius:7px;color:inherit;font-size:16px;padding:5px 6px;min-width:0;width:auto}.rw:focus{border-color:var(--acc);outline:none}#rwords{max-height:34vh;overflow-y:auto;margin-bottom:8px}.seg.tvw{display:flex;flex-wrap:wrap}body.reel #empty{display:none!important}
+.seg.tvw{display:flex;flex-wrap:wrap}
 
 /* --- układ jak w Lightroomie --- */
 #app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto}
@@ -220,7 +220,6 @@ body.editing .card .ed{display:none}
 .fonts button{min-height:0;height:48px;font-size:17px}
 .seg.tvw{flex-wrap:nowrap}.seg.tvw button{padding:9px 9px}
 .fonts button{white-space:nowrap;text-overflow:ellipsis;font-size:15px!important}
-.pane[data-p="rolka"] .sl{min-height:34px}.pane[data-p="rolka"] .seg{margin-bottom:6px}#rsw{gap:8px;margin:0}#rsw button{width:30px;height:30px}#rsw::before{content:"Aktualne słowo";font-size:13px;width:96px;align-self:center}
 #bsw{gap:8px}#bsw button,#bsw label{width:34px;height:34px}#bsw .nol{width:auto;border-radius:17px;padding:0 10px;font-size:12px;background:var(--bg);color:var(--mute)}
 .card{width:92px}.card canvas{width:92px;height:115px}
 #strip{grid-area:auto;background:transparent;border:0;padding:2px 0}
@@ -363,29 +362,6 @@ body.editing .card .ed{display:none}
           <button class="chip" id="fxAll">Ustaw na wszystkie slajdy</button>
         </div>
       </section>
-      <section class="pane" data-p="rolka">
-        <nav class="subs"><button data-s="wideo">Wideo</button><button data-s="slowa">Słowa</button><button data-s="wyglad">Wygląd</button><button data-s="zapis">Zapisz</button></nav>
-        <input type="file" id="rfile" accept="video/*" hidden><input type="file" id="rsrtFile" accept=".srt,text/plain" hidden>
-        <div class="sub" data-s="wideo">
-          <div class="row"><button class="btn acc" id="rpick">Wgraj wideo</button><button class="btn" id="rplay" disabled>▶ Odtwórz</button></div>
-          <p class="hint" id="rinfo" style="margin:6px 0"></p>
-          <div class="row"><button class="btn" id="rasr" disabled>Rozpoznaj mowę</button><button class="btn" id="rsrtIn">Wczytaj SRT</button></div>
-          <p class="hint" id="rmsg" role="status" style="min-height:18px;color:var(--acc)"></p>
-          <div class="row"><button class="chip" id="reelOff" style="display:none">Wróć do karuzeli</button><button class="chip" id="rback">Pokaż rolkę</button></div>
-        </div>
-        <div class="sub" data-s="slowa"><div id="rwords" class="scr"></div></div>
-        <div class="sub" data-s="wyglad">
-          <div class="seg tvw" id="rmode"></div>
-          <div class="seg" id="rpos"></div>
-          <div class="sl"><span>Wielkość</span><input type="range" id="rsz" min=".6" max="2.6" step=".01" aria-label="Wielkość napisów"><button id="rszV" aria-label="Wielkość"></button></div>
-          <div class="sw" id="rsw"></div>
-          <div class="sl"><span>Słów naraz</span><input type="range" id="rmax" min="1" max="6" step="1" aria-label="Najwięcej słów naraz"><button id="rmaxV" aria-label="Słów naraz"></button></div>
-        </div>
-        <div class="sub" data-s="zapis">
-          <div class="row"><button class="btn acc" id="rexp" disabled>Nagraj wideo z napisami</button><button class="btn" id="rsrt" disabled>Zapisz SRT</button></div>
-          <button class="btn acc" id="rsave" style="display:none;width:100%;margin-top:8px">Zapisz wideo</button>
-        </div>
-      </section>
     </div>
     <nav id="tabs"></nav>
   </div>
@@ -397,7 +373,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlAll">Wszystkie slajdy (ZIP)</button>
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 29</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -773,15 +749,13 @@ const TABS = [
   ['dymki','Dymki', I('<path d="M4 5h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H9l-4 3v-3a3 3 0 0 1-1-2.2V8a3 3 0 0 1 0 0z"/><path d="M20 10a2 2 0 0 1 1 1.7V15a2 2 0 0 1-1 1.7V19l-2.5-2"/>')],
   ['slajdy','Slajdy', I('<rect x="3" y="5" width="13" height="15" rx="2"/><path d="M19 7v12M22 9v8"/>')],
   ['blur','Blur', I('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2 2.6"/><circle cx="12" cy="12" r="10" stroke-dasharray="1 3.2" opacity=".6"/>')],
-  ['rolka','Rolka', I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>')]
 ];
-TABS.splice(TABS.findIndex(x => x[0] === 'rolka'), 1); /* Rolka (napisy ze słuchu) ukryta na prośbę Igora 28.12: na wideo zwykłe napisy z zakładki Tekst */
 $('tabs').innerHTML = TABS.map(([k,n,ic]) => `<button data-t="${k}" aria-label="${n}">${ic}${n}</button>`).join('');
 const subOf = {};
 const OLD = {style: ['styl','gotowe'], kroj: ['styl','kroj'], kolor: ['styl','kolor'], uklad: ['efekty','miejsce'], kadr: ['slajdy','kadr']};
 let mainTab = 'tekst';
 function setTab(t, s){
-  if (OLD[t]) [t, s] = OLD[t]; if (t === 'rolka') { t = 'tekst'; s = null; }
+  if (OLD[t]) [t, s] = OLD[t]; if (!document.querySelector(`.pane[data-p="${t}"]`)) { t = 'tekst'; s = null; }
   const pane = document.querySelector(`.pane[data-p="${t}"]`); if (!pane) return;
   s = s || subOf[t] || pane.querySelector('.subs button')?.dataset.s; subOf[t] = s; mainTab = t;
   tab = t === 'slajdy' && s === 'kadr' ? 'kadr' : t === 'styl' ? 'style' : t;
@@ -792,7 +766,6 @@ function setTab(t, s){
   pane.querySelector('.subs button.on')?.scrollIntoView({inline: 'center', block: 'nearest'});
   $('stage').style.cursor = tab === 'kadr' && slides.length ? 'grab' : '';
   if (tab === 'style') thumbsSoon();
-  if (t === 'rolka' && reel.video && !reel.on) { reel.on = true; reelSync(); render(); }
   requestAnimationFrame(() => document.querySelectorAll('.sub.on textarea').forEach(a => { a.style.height = 'auto'; a.style.height = (a.scrollHeight + a.offsetHeight - a.clientHeight) + 'px'; }));
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); });
@@ -996,7 +969,6 @@ function syncUI(){
   const s = slides[cur];
   $('zoom').value = s ? s.zoom : 1; document.querySelector('[data-z]').textContent = s ? Math.round(s.zoom*100) + '%' : '100%';
   document.querySelectorAll('#bst button').forEach(b => b.classList.toggle('on', b.dataset.v === S.bst && !S.bcus));
-  document.querySelectorAll('#rsw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === String(S.c3 || '').toLowerCase()));
   if (typeof bcT !== 'undefined' && document.getElementById('bsw').firstChild) { document.querySelectorAll('#bcseg button').forEach(b => b.classList.toggle('on', b.dataset.t === bcT)); const cv0 = bcCur().toLowerCase(); document.querySelectorAll('#bsw [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c.toLowerCase() === cv0)); $('bsw').querySelector('.nol').style.display = bcT === 'line' ? '' : 'none'; if (/^#[0-9a-f]{6}$/i.test(cv0)) $('bpick').value = cv0; }
   document.querySelectorAll('#bcol button').forEach(b => b.classList.toggle('on', b.dataset.v === (S.bcol || 'strony')));
 }
@@ -1053,10 +1025,10 @@ function loadVid(blob, extra){ return new Promise(res => {
       res(Object.assign({img: v, url, blob, vid: true, thumb}, extra)); };
     v.addEventListener('seeked', grab, {once: true}); try { v.currentTime = Math.min(.15, (v.duration || 1) / 2); } catch (e) { grab(); } setTimeout(grab, 1500); }, {once: true});
   v.addEventListener('error', fail, {once: true}); setTimeout(fail, 20000);
-  v.src = url; v.load(); }); }
+  v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1'; document.body.appendChild(v); v.src = url; v.load(); }); }
 let vidRaf = 0;
 function vidPlay(){ cancelAnimationFrame(vidRaf); slides.forEach((s, i) => { if (s.vid && i !== cur && !s.rec) s.img.pause(); }); const s = slides[cur];
-  if (!s || !s.vid || reel.on || s.rec) return; s.img.muted = true; s.img.loop = true; s.img.play().catch(() => {});
+  if (!s || !s.vid || s.rec) return; s.img.muted = true; s.img.loop = true; s.img.play().catch(() => {});
   const loop = () => { if (slides[cur] !== s || s.rec) return; if (!document.hidden && !s.img.paused) render(); vidRaf = requestAnimationFrame(loop); }; vidRaf = requestAnimationFrame(loop); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) vidPlay(); });
 document.addEventListener('pointerdown', () => { const s = slides[cur]; if (s && s.vid && s.img.paused && !s.rec) s.img.play().catch(() => {}); }, {passive: true});
@@ -1138,7 +1110,7 @@ $('left').onclick = () => move(-1); $('right').onclick = () => move(1);
 $('askNo').onclick = () => $('ask').classList.remove('on');
 $('ask').addEventListener('click', e => { if (e.target.id === 'ask') $('ask').classList.remove('on'); });
 $('askYes').onclick = () => { $('ask').classList.remove('on'); $('del').click(); };
-$('del').onclick = () => { const s = slides.splice(cur,1)[0]; if (s) { URL.revokeObjectURL(s.url); if (s.vid) s.img.pause(); } cur = Math.max(0, Math.min(cur, slides.length-1)); sel = null; refresh(true); };
+$('del').onclick = () => { const s = slides.splice(cur,1)[0]; if (s) { URL.revokeObjectURL(s.url); if (s.vid) { s.img.pause(); s.img.remove(); } } cur = Math.max(0, Math.min(cur, slides.length-1)); sel = null; refresh(true); };
 $('zoom').addEventListener('input', e => { if (slides[cur]) { slides[cur].zoom = +e.target.value; syncUI(); render(); histSoon(); } });
 document.querySelector('[data-z]').onclick = () => { if (slides[cur]) { Object.assign(slides[cur], {zoom:1, ox:0, oy:0}); syncUI(); render(); histSoon(); } };
 document.addEventListener('keydown', e => {
@@ -1212,9 +1184,6 @@ $('btime').addEventListener('input', e => { const L = bubL(true); if (L) { L.tim
 $('bcol').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bcol = b.dataset.v; changed(true); } });
 $('bst').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { S.bst = b.dataset.v; S.bcus = null; changed(true); renderBubs(); } });
 var bcT = 'inBg';
-const RCOLS = ['#ff8a2a','#fefe56','#ffd23f','#5fe3d0','#ffffff','#e5483b','#e8a0ff'];
-$('rsw').innerHTML = RCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor aktualnego słowa ${c}"></button>`).join('');
-$('rsw').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { S.c3 = b.dataset.c; changed(true); render(); } });
 const BCOLS = ['#ffffff','#e9e9eb','#f4e6cc','#fefe56','#ffd23f','#ff8a2a','#e5483b','#0a84ff','#7c3aed','#5fe3d0','#262626','#1c1c1e','#000000'];
 $('bsw').innerHTML = BCOLS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="kolor ${c}"></button>`).join('') + '<label aria-label="Własny kolor"><input type="color" id="bpick"></label><button data-c="" class="nol" aria-label="Bez obrysu">brak</button>';
 const bcCur = () => { const P = Object.assign({}, BST[S.bst] || BST.jasny, S.bcus || {}); const v = P[bcT]; return Array.isArray(v) ? v[0] : (v || ''); };
@@ -1315,7 +1284,6 @@ function snapMove(L, b, nx, ny){
   L.x = cx / W; L.y = cy / H;
 }
 $('stage').addEventListener('pointerdown', e => {
-  if (reel.on && reel.video) { if (!e.target.closest('button')) reelToggle(); return; }
   if (!slides[cur] || e.target.closest('#empty,#fsbar,button')) return;
   try { $('stage').setPointerCapture(e.pointerId); } catch (er) {}
   pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
@@ -1594,7 +1562,7 @@ const stageRO = new ResizeObserver(fit); stageRO.observe($('stage'));
 let raf = 0;
 function render(){ fit();
   cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(() => { const H = +S.fmt; if (cv.height !== H) cv.height = H; if (reel.on && reel.video) { boxes = []; drawReel(ctx, 1080, H, reel.video.currentTime); return; } if (!slides.length) { ctx.clearRect(0,0,1080,H); boxes = []; return; } boxes = []; draw(ctx, slides[cur], cur, slides.length, 1080, H, S, plain, boxes, plain ? null : sel, guides);
+  raf = requestAnimationFrame(() => { const H = +S.fmt; if (cv.height !== H) cv.height = H; if (!slides.length) { ctx.clearRect(0,0,1080,H); boxes = []; return; } boxes = []; draw(ctx, slides[cur], cur, slides.length, 1080, H, S, plain, boxes, plain ? null : sel, guides);
     if (ghostOn && S.win && slides[cur]) { const q = photoRect(slides[cur]); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1080, q.y0); ctx.rect(0, q.y0 + q.hh, 1080, H - q.y0 - q.hh); ctx.clip(); ctx.globalAlpha = .35; ctx.drawImage(slides[cur].img, q.x, q.y, q.dw, q.dh); ctx.restore(); }
     if (S.safe && !plain && H > 1700) { const t0 = Math.round(H * .13), b0 = Math.round(H * .18); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, 1080, t0); ctx.fillRect(0, H - b0, 1080, b0); ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeRect(2, t0, 1076, H - t0 - b0); ctx.restore(); }
     else if (S.safe && !plain) { const cw = H * 3 / 4; if (cw < 1080 - 1) { const sx = (1080 - cw) / 2; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, sx, H); ctx.fillRect(1080 - sx, 0, sx, H); ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeRect(sx, 2, cw, H - 4); ctx.restore(); } } });
@@ -1776,196 +1744,6 @@ function start(d){ if (d?.texts?.length) pending = d.texts; if (d?.bulk) $('bulk
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 
 
-/* ---------- ROLKA: napisy słowo po słowie do wideo ---------- */
-const reel = {on: false, video: null, vc: null, url: '', words: [], mode: 'pop', pos: 'dol', size: 1.4, maxW: 3, raf: 0, rec: null, blob: null, busy: false};
-const RMODES = [['pop', 'Słowo po słowie'], ['kar', 'Fraza z podświetleniem'], ['one', 'Jedno duże słowo']];
-const RPOS = [['gora', 'góra'], ['srodek', 'środek'], ['dol', 'dół']];
-$('rmode').innerHTML = RMODES.map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('');
-$('rpos').innerHTML = RPOS.map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('');
-function reelSync(){
-  document.querySelectorAll('#rmode button').forEach(b => b.classList.toggle('on', b.dataset.v === reel.mode));
-  document.querySelectorAll('#rpos button').forEach(b => b.classList.toggle('on', b.dataset.v === reel.pos));
-  $('rsz').value = reel.size; $('rszV').textContent = Math.round(reel.size * 100) + '%';
-  $('rmax').value = reel.maxW; $('rmaxV').textContent = reel.maxW;
-  document.body.classList.toggle('reel', reel.on);
-  $('reelOff').style.display = reel.on ? '' : 'none';
-  $('rplay').disabled = !reel.video; $('rasr').disabled = !reel.video || reel.busy; $('rexp').disabled = !reel.video || !reel.words.length || reel.busy; $('rsrt').disabled = !reel.words.length;
-}
-$('rmode').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { reel.mode = b.dataset.v; reelSync(); render(); } });
-$('rpos').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { reel.pos = b.dataset.v; reelSync(); render(); } });
-$('rsz').addEventListener('input', e => { reel.size = +e.target.value; reelSync(); render(); });
-$('rmax').addEventListener('input', e => { reel.maxW = +e.target.value; reelSync(); render(); });
-const rmsg = t => $('rmsg').textContent = t;
-
-/* wideo */
-$('rfile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadReel(f); });
-$('rpick').onclick = () => $('rfile').click();
-function loadReel(f){
-  if (reel.url) URL.revokeObjectURL(reel.url);
-  const v = document.createElement('video'); v.playsInline = true; v.muted = false; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.crossOrigin = 'anonymous';
-  reel.url = URL.createObjectURL(f); reel.file = f; v.src = reel.url;
-  v.addEventListener('loadedmetadata', () => {
-    reel.video = v; reel.vc = document.createElement('canvas'); reel.vc.width = v.videoWidth; reel.vc.height = v.videoHeight;
-    reel.on = true; if (v.videoHeight > v.videoWidth * 1.3) { S.fmt = '1920'; S.win = false; } changed(true);
-    $('rinfo').textContent = `${f.name} · ${fmtT(v.duration)}`; rmsg(reel.words.length ? '' : 'Teraz „Rozpoznaj mowę” albo wczytaj plik SRT.');
-    v.currentTime = 0.01; reelSync(); render();
-  }, {once: true});
-  v.addEventListener('seeked', () => render());
-  v.addEventListener('ended', () => { cancelAnimationFrame(reel.raf); $('rplay').textContent = '▶ Odtwórz'; render(); });
-  v.addEventListener('error', () => rmsg('Nie udało się otworzyć tego wideo. Spróbuj pliku MP4 albo MOV.'), {once: true});
-}
-const fmtT = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(1).padStart(4, '0')}`; };
-function reelLoop(){ render(); reel.raf = requestAnimationFrame(reelLoop); }
-function reelToggle(){ const v = reel.video; if (!v || reel.busy) return; if (v.paused) { if (v.ended) v.currentTime = 0; v.play().catch(() => {}); $('rplay').textContent = '❚❚ Pauza'; cancelAnimationFrame(reel.raf); reelLoop(); } else { v.pause(); $('rplay').textContent = '▶ Odtwórz'; cancelAnimationFrame(reel.raf); render(); } }
-$('rplay').onclick = reelToggle;
-$('reelOff').onclick = () => { if (reel.video) reel.video.pause(); cancelAnimationFrame(reel.raf); reel.on = false; reelSync(); refresh(false); };
-$('rback').onclick = () => { if (!reel.video) { $('rfile').click(); return; } reel.on = true; reelSync(); render(); };
-
-/* frazy i rysowanie */
-function phrases(){
-  const out = []; let cur = [];
-  reel.words.forEach((w, i) => {
-    const prev = reel.words[i - 1];
-    if (cur.length && (cur.length >= reel.maxW || w.s - prev.e > .6 || /[.!?…]$/.test(prev.w))) { out.push(cur); cur = []; }
-    cur.push(w);
-  });
-  if (cur.length) out.push(cur);
-  return out;
-}
-function reelCaption(t){
-  const ws = reel.words; if (!ws.length) return null;
-  if (reel.mode === 'one') { const w = ws.find(x => t >= x.s && t < Math.max(x.e, x.s + .25)) || null; if (!w) return null; return {text: w.w, pop: Math.min(1, (t - w.s) / .12)}; }
-  const ph = phrases().find(p => t >= p[0].s - .05 && t < p[p.length - 1].e + .35); if (!ph) return null;
-  if (reel.mode === 'pop') { const shown = ph.filter(w => w.s <= t + .02); if (!shown.length) return null; const last = shown[shown.length - 1]; return {text: shown.map(w => w.w).join(' '), pop: Math.min(1, (t - last.s) / .1), lastLen: last.w.length}; }
-  const curW = ph.find(w => t >= w.s && t < w.e + .05) || ph.filter(w => w.s <= t).pop();
-  return {text: ph.map(w => w === curW ? `*${w.w}*` : w.w).join(' '), pop: 1};
-}
-function drawReel(ctx, W, H, t){
-  const v = reel.video; if (!v) return;
-  if (reel.vc.width !== v.videoWidth) { reel.vc.width = v.videoWidth; reel.vc.height = v.videoHeight; }
-  reel.vc.getContext('2d').drawImage(v, 0, 0);
-  const cap = reelCaption(t), k = (reel.mode === 'one' ? 1.5 : 1) * reel.size * (cap && cap.pop < 1 ? 1 + (1 - cap.pop) * (reel.mode === 'pop' ? .06 : .18) : 1);
-  const L = Object.assign(newText('head', cap ? cap.text : ''), {id: 'reel', auto: false, x: .5, al: 'center', k, y: reel.pos === 'gora' ? .2 : reel.pos === 'srodek' ? .5 : .72});
-  const st = Object.assign({}, S, {stamp: false, num: false, dash: false, safe: false});
-  draw(ctx, {img: reel.vc, zoom: 1, ox: 0, oy: 0, layers: [L]}, 0, 1, W, H, st, false);
-}
-
-/* lista słów do poprawiania */
-function renderWords(){
-  const el = $('rwords');
-  el.innerHTML = reel.words.length ? phrases().map(p => `<div class="rph">${p.map(w => `<input class="rw" data-wi="${reel.words.indexOf(w)}" value="${esc(w.w)}" size="${Math.max(2, w.w.length)}" aria-label="Słowo ${fmtT(w.s)}">`).join('')}</div>`).join('') : '';
-  reelSync();
-}
-$('rwords').addEventListener('input', e => { const i = e.target.dataset.wi; if (i === undefined) return; reel.words[+i].w = e.target.value; e.target.size = Math.max(2, e.target.value.length); render(); });
-$('rwords').addEventListener('change', e => { const i = e.target.dataset.wi; if (i === undefined) return; const parts = e.target.value.trim().split(/\s+/).filter(Boolean), w = reel.words[+i];
-  if (!parts.length) reel.words.splice(+i, 1);
-  else if (parts.length > 1) { const d = (w.e - w.s) / parts.length; reel.words.splice(+i, 1, ...parts.map((p, j) => ({w: p, s: w.s + j*d, e: w.s + (j+1)*d}))); }
-  else w.w = parts[0];
-  renderWords(); render(); });
-$('rwords').addEventListener('focusin', e => { const i = e.target.dataset.wi; if (i === undefined || !reel.video) return; reel.video.currentTime = reel.words[+i].s + .01; });
-
-/* SRT */
-$('rsrtIn').onclick = () => $('rsrtFile').click();
-$('rsrtFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const txt = await f.text(); const ws = parseSrt(txt); if (!ws.length) { rmsg('Nie znalazłem napisów w tym pliku.'); return; } reel.words = ws; renderWords(); render(); rmsg(`Wczytane: ${ws.length} słów.`); });
-function parseSrt(txt){
-  const tm = s => { const m = s.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/); return m ? +m[1]*3600 + +m[2]*60 + +m[3] + +('0.' + m[4]) : 0; };
-  const out = [];
-  txt.replace(/\r/g, '').split(/\n\s*\n/).forEach(b => { const ls = b.split('\n').filter(Boolean), ti = ls.findIndex(l => l.includes('-->')); if (ti < 0) return; const [a, z] = ls[ti].split('-->').map(tm), parts = ls.slice(ti + 1).join(' ').replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean); if (!parts.length) return; const d = (z - a) / parts.length; parts.forEach((p, j) => out.push({w: p, s: a + j*d, e: a + (j+1)*d})); });
-  return out;
-}
-function toSrt(){
-  const ts = s => { const ms = Math.round(s * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, se = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(se).padStart(2,'0')},${String(ms % 1000).padStart(3,'0')}`; };
-  return phrases().map((p, i) => `${i + 1}\n${ts(p[0].s)} --> ${ts(p[p.length - 1].e)}\n${p.map(w => w.w).join(' ')}\n`).join('\n');
-}
-async function saveOrShare(blob, name, type){
-  if (downloads) { try { await downloads.save({filename: name, data: blob}); rmsg('Zapisane: ' + name); return; } catch (e) { if (e?.code === 'declined') { rmsg('Anulowane.'); return; } } }
-  const file = new File([blob], name, {type});
-  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); rmsg(''); return; } } catch (e) { if (e?.name === 'AbortError') { rmsg('Anulowane.'); return; } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); rmsg('Plik pobrany: ' + name);
-}
-$('rsrt').onclick = () => saveOrShare(new Blob([toSrt()], {type: 'text/plain'}), 'napisy.srt', 'text/plain');
-
-/* rozpoznawanie mowy: Whisper w przeglądarce */
-let asr = null;
-async function to16k(data, rate){
-  const len = Math.max(1, Math.ceil(data.length / rate * 16000)), off = new OfflineAudioContext(1, len, 16000), b = off.createBuffer(1, data.length, rate);
-  b.getChannelData(0).set(data); const src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start();
-  return (await off.startRendering()).getChannelData(0);
-}
-async function audio16k(file){
-  const buf = await file.arrayBuffer(), AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
-  try {
-    const dec = await new Promise((res, rej) => { const p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
-    const len = Math.ceil(dec.duration * 16000), off = new OfflineAudioContext(1, len, 16000), src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
-    return (await off.startRendering()).getChannelData(0);
-  } finally { ac.close && ac.close(); }
-}
-/* awaryjnie (iPhone, pliki MOV): nagrywa dźwięk, odtwarzając film w czasie rzeczywistym */
-function reelAC(){ const AC = window.AudioContext || window.webkitAudioContext; reel.ac = reel.ac || new AC(); if (!reel.srcNode) { reel.srcNode = reel.ac.createMediaElementSource(reel.video); reel.dest = reel.ac.createMediaStreamDestination(); reel.srcNode.connect(reel.dest); reel.srcNode.connect(reel.ac.destination); } return reel.ac; }
-async function audioLive(){
-  const v = reel.video, ac = reelAC(); await ac.resume();
-  const sp = ac.createScriptProcessor(4096, 1, 1), mute = ac.createGain(), parts = []; mute.gain.value = 0;
-  sp.onaudioprocess = e => { if (!v.paused) parts.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
-  reel.srcNode.connect(sp); sp.connect(mute); mute.connect(ac.destination);
-  v.pause(); v.currentTime = 0; v.muted = false;
-  await new Promise((res, rej) => { v.onended = res; const tick = () => { if (v.ended) return; rmsg(`Słucham filmu… ${Math.round(v.currentTime / v.duration * 100)}% (trwa tyle, co film)`); setTimeout(tick, 500); }; v.play().then(tick, rej); });
-  v.onended = null; reel.srcNode.disconnect(sp); sp.disconnect(); mute.disconnect();
-  const n = parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
-  if (!n) throw new Error('brak dźwięku');
-  return to16k(all, ac.sampleRate);
-}
-$('rasr').onclick = async () => {
-  if (!reel.file || reel.busy) return; reel.busy = true; reelSync();
-  let stage = 'dźwięk';
-  try { reelAC().resume(); const v = reel.video; v.muted = true; v.play().then(() => { v.pause(); v.muted = false; }, () => {}); } catch (e) {}
-  try {
-    rmsg('Wyciągam dźwięk z wideo…'); let audio;
-    try { audio = await audio16k(reel.file); } catch (e) { console.warn(e); audio = await audioLive(); }
-    stage = 'model';
-    if (!asr) {
-      rmsg('Pobieram model rozpoznawania mowy (za pierwszym razem ok. 150 MB)…');
-      const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1');
-      const gpu = !!navigator.gpu, opts = {device: gpu ? 'webgpu' : 'wasm', dtype: gpu ? {encoder_model: 'fp32', decoder_model_merged: 'q4'} : 'q8',
-        progress_callback: p => { if (p.status === 'progress' && p.total > 5e6) rmsg(`Pobieram model… ${Math.round(p.loaded / p.total * 100)}%`); }};
-      try { asr = await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', opts); }
-      catch (e) { opts.device = 'wasm'; opts.dtype = 'q8'; asr = await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', opts); }
-    }
-    stage = 'rozpoznawanie';
-    rmsg('Rozpoznaję mowę… to może chwilę potrwać, nie zamykaj aplikacji.');
-    const out = await asr(audio, {language: 'polish', task: 'transcribe', return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5});
-    const ws = (out.chunks || []).map(c => ({w: (c.text || '').trim(), s: c.timestamp[0] ?? 0, e: c.timestamp[1] ?? (c.timestamp[0] + .3)})).filter(w => w.w);
-    if (!ws.length) { rmsg('Nie rozpoznałem żadnych słów. Sprawdź, czy wideo ma dźwięk.'); }
-    else { reel.words = ws; renderWords(); rmsg(`Gotowe: ${ws.length} słów. Popraw te, które się nie zgadzają.`); }
-  } catch (e) {
-    console.error(e);
-    rmsg(location.hostname.endsWith('github.io') ? 'Rozpoznawanie się nie udało, etap: ' + stage + ' (' + (e?.name || '') + ': ' + (e?.message || e || 'błąd') + '). Możesz wczytać plik SRT.' : 'Rozpoznawanie mowy działa w aplikacji Napisy na telefonie (igormarek.github.io/napisy). Tutaj możesz wczytać plik SRT.');
-  }
-  reel.busy = false; reelSync(); render();
-};
-
-/* eksport MP4 z wypalonymi napisami */
-$('rexp').onclick = async () => {
-  const v = reel.video; if (!v || reel.busy) return;
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { rmsg('Ta przeglądarka nie umie nagrać wideo. Zapisz plik SRT i dodaj napisy w Edits albo CapCucie.'); return; }
-  reel.busy = true; reelSync(); v.pause(); cancelAnimationFrame(reel.raf);
-  const H = +S.fmt, c = document.createElement('canvas'); c.width = 1080; c.height = H; const cx = c.getContext('2d');
-  const stream = c.captureStream(30);
-  try { const AC = window.AudioContext || window.webkitAudioContext; reel.ac = reel.ac || new AC(); if (!reel.srcNode) { reel.srcNode = reel.ac.createMediaElementSource(v); reel.dest = reel.ac.createMediaStreamDestination(); reel.srcNode.connect(reel.dest); reel.srcNode.connect(reel.ac.destination); } await reel.ac.resume(); reel.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr)); } catch (e) {}
-  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
-  const rec = new MediaRecorder(stream, type ? {mimeType: type, videoBitsPerSecond: 10e6} : {}), chunks = [];
-  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-  const done = new Promise(res => rec.onstop = res);
-  v.currentTime = 0; await new Promise(r => v.addEventListener('seeked', r, {once: true}));
-  rec.start(500); v.muted = false; await v.play().catch(() => {});
-  const tick = () => { drawReel(cx, 1080, H, v.currentTime); rmsg(`Nagrywam wideo z napisami… ${Math.round(v.currentTime / v.duration * 100)}% (trwa tyle, co film)`); if (!v.ended && !v.paused) reel.raf = requestAnimationFrame(tick); else rec.stop(); };
-  tick();
-  await done; stream.getTracks().forEach(t => t.stop());
-  const mt = (type || 'video/webm').split(';')[0]; reel.blob = new Blob(chunks, {type: mt}); reel.ext = mt.includes('mp4') ? 'mp4' : 'webm';
-  reel.busy = false; reelSync(); render();
-  $('rsave').style.display = ''; rmsg('Gotowe. Stuknij „Zapisz wideo”.');
-};
-$('rsave').onclick = () => { if (reel.blob) saveOrShare(reel.blob, 'rolka_z_napisami.' + reel.ext, reel.blob.type); };
-reelSync(); renderWords();
 setTab('tekst'); renderMine(); refresh(); histSoon(); histBtns(); restoreWork();
 Promise.all(Object.keys(FONTS).map(k => document.fonts.load(fontStr(k, 40)).catch(() => {}))).then(() => { render(); thumbsSoon(); });
 document.fonts.ready.then(() => { render(); thumbsSoon(); });
