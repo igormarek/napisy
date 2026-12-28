@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1c1b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -34,6 +34,7 @@ textarea{resize:none}
 #count{flex:1;text-align:center;font-size:14px;color:var(--mute)}
 #count b{color:var(--ink);font-weight:600}
 .pill{height:38px;padding:0 16px;border-radius:19px;background:var(--acc);color:#1a0f05;font-weight:700}
+html,body,*{touch-action:manipulation}
 #stage{grid-area:stage;position:relative;display:grid;place-items:center;padding:10px;overflow:hidden;touch-action:none}
 #cv{display:block;border-radius:3px;box-shadow:0 10px 40px rgba(0,0,0,.5);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #tag{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:5px 10px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .2s}
@@ -380,7 +381,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlAll">Wszystkie slajdy (ZIP)</button>
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 38</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 39</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -1818,6 +1819,8 @@ Promise.all(Object.keys(FONTS).flatMap(k => [document.fonts.load(fontStr(k, 40))
 document.fonts.ready.then(() => { render(); thumbsSoon(); });
 window.claude?.use?.('downloads').then(d => { downloads = d; }).catch(() => {});
 }
+/* bez systemowego zoomu po podwójnym stuknięciu */
+document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
