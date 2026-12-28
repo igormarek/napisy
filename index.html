@@ -48,6 +48,9 @@ textarea{resize:none}
 .th.sel{border-color:var(--acc);opacity:1}
 .th img{width:100%;height:100%;object-fit:cover;display:block}.th .vb{position:absolute;left:4px;top:4px;font-size:10px;line-height:1;padding:3px 4px;border-radius:5px;background:rgba(0,0,0,.6);color:#fff}#gal video{width:100%;display:block;margin-bottom:8px;border-radius:8px}
 .th .x{position:absolute;left:2px;top:2px;min-width:24px;height:24px;line-height:24px;text-align:center;font-size:14px;box-shadow:0 0 0 1.5px var(--acc);font-weight:700;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:0 5px}.th .x.arm{background:#e5483b;font-size:10px}
+#slRow{margin-top:6px;flex-wrap:nowrap}#slRow .btn{height:40px}#slRow .ar{flex:0 0 52px;font-size:24px;line-height:1;padding:0}
+#strip .th{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#strip .th img{pointer-events:none;-webkit-user-drag:none}
+#strip .th.drg{opacity:1;z-index:5;transform-origin:center;box-shadow:0 8px 22px rgba(0,0,0,.6);transition:none}#strip .th.tgt{border-color:#fff;opacity:1}#strip.dragging{scroll-behavior:auto}
 .th span.n{position:absolute;right:2px;bottom:2px;font-size:10px;background:rgba(0,0,0,.7);padding:0 4px;border-radius:4px}
 .add{flex:none;width:46px;aspect-ratio:var(--ar,4/5);border-radius:5px;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--mute);font-size:24px;font-weight:300}
 #side{grid-area:side;display:contents}
@@ -344,7 +347,7 @@ body.editing .card .ed{display:none}
         <nav class="subs"><button data-s="zdjecia">Zdjęcia</button><button data-s="format">Format</button><button data-s="kadr">Kadr</button></nav>
         <div class="sub" data-s="zdjecia">
           <div id="strip"></div>
-          <div class="row" style="margin-top:8px"><button class="btn" id="left">◀ przesuń</button><button class="btn" id="right">przesuń ▶</button><button class="btn" id="del">Usuń</button></div>
+          <div class="row" id="slRow"><button class="btn ar" id="left" aria-label="Przesuń w lewo">‹</button><button class="btn ar" id="right" aria-label="Przesuń w prawo">›</button><button class="btn" id="rep">Zastąp</button><button class="btn" id="del">Usuń</button></div>
         </div>
         <div class="sub" data-s="format">
           <div class="seg" id="fmt"><button data-v="1350">4:5 post</button><button data-v="1920">9:16 stories</button><button data-v="1920w">stories, kadr kinowy</button></div>
@@ -377,7 +380,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlAll">Wszystkie slajdy (ZIP)</button>
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 37</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 38</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -387,7 +390,7 @@ body.editing .card .ed{display:none}
   <div class="edmid"><textarea id="edTa" rows="2" aria-label="Treść napisu" placeholder="Napisz coś…"></textarea></div>
   <div class="edbot"><div class="edsz"><span style="font-size:12px">A</span><input type="range" id="edK" min="0.4" max="3" step="0.01" aria-label="Wielkość napisu"><span style="font-size:20px">A</span></div><div class="edrow" id="edFonts"></div><div class="edrow cols" id="edCols"></div></div>
 </div>
-<input type="file" id="file" accept="image/*,video/*" multiple hidden>
+<input type="file" id="file" accept="image/*,video/*" multiple hidden><input type="file" id="repFile" accept="image/*,video/*" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {
@@ -1010,10 +1013,11 @@ const cloneLayers = Ls => Ls.map(L => JSON.parse(JSON.stringify(L)));
 
 /* ---------- history ---------- */
 let hist = [], hi = -1, ht = 0;
-const snapState = () => JSON.stringify({S, sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))});
+let uidN = 0; const uidOf = s => s.uid || (s.uid = ++uidN);
+const snapState = () => JSON.stringify({S, ord: slides.map(uidOf), sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))});
 function histSoon(){ workSoon(); clearTimeout(ht); ht = setTimeout(() => { const st = snapState(); if (hist[hi] === st) return; hist = hist.slice(0, hi + 1); hist.push(st); if (hist.length > 80) hist.shift(); hi = hist.length - 1; histBtns(); }, 350); }
 function histBtns(){ $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; }
-function restore(st){ const d = JSON.parse(st); S = d.S; d.sl.forEach((x,i) => { if (slides[i]) Object.assign(slides[i], x); }); texOwner = slides[cur] || null; if (texOwner?.tex) Object.assign(S, TEXDEF, texOwner.tex); if (sel && !getL(sel)) sel = null; saveStyle(); refresh(false); }
+function restore(st){ const d = JSON.parse(st); S = d.S; if (d.ord && d.ord.length === slides.length) { const by = new Map(slides.map(s => [uidOf(s), s])), ns = d.ord.map(u => by.get(u)); if (ns.every(Boolean)) { const cs = slides[cur]; slides.splice(0, slides.length, ...ns); cur = Math.max(0, slides.indexOf(cs)); } } d.sl.forEach((x,i) => { if (slides[i]) Object.assign(slides[i], x); }); texOwner = slides[cur] || null; if (texOwner?.tex) Object.assign(S, TEXDEF, texOwner.tex); if (sel && !getL(sel)) sel = null; saveStyle(); refresh(false); }
 $('undo').onclick = () => { clearTimeout(ht); if (hi > 0) { hi--; restore(hist[hi]); histBtns(); } };
 $('redo').onclick = () => { if (hi < hist.length - 1) { hi++; restore(hist[hi]); histBtns(); } };
 
@@ -1098,14 +1102,14 @@ document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
 
 function refresh(pushHist){ texSwap(); vidPlay(); if (typeof fxSync === 'function') try { fxSync(); } catch (e) {}
-  $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" style="width:auto;height:138px;aspect-ratio:1080 / ${fmtOf(s)}" aria-label="Slajd ${i+1}"><img src="${s.thumb || s.url}" alt="">${s.vid ? '<span class="vb">▶︎</span>' : ''}<span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
+  $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" style="width:auto;height:124px;aspect-ratio:1080 / ${fmtOf(s)}" aria-label="Slajd ${i+1}"><img src="${s.thumb || s.url}" alt="">${s.vid ? '<span class="vb">▶︎</span>' : ''}<span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
   $('strip').querySelector('.sel')?.scrollIntoView({inline:'nearest', block:'nearest'});
   const s = slides[cur];
   if (sel && !getL(sel)) sel = null;
   const cnt = slides.length ? `<b>${cur+1}</b> / ${slides.length}` : 'brak zdjęć';
   $('count').innerHTML = cnt; $('fsCount').innerHTML = cnt;
   $('empty').style.display = slides.length ? 'none' : '';
-  ['left','right','del','zoom','exp','cmp','fsBtn','addHead','addCap'].forEach(k => $(k).disabled = !s);
+  ['left','right','del','rep','zoom','exp','cmp','fsBtn','addHead','addCap'].forEach(k => $(k).disabled = !s);
   syncUI(); renderLayers(); renderBubs(); snap(); render(); thumbsSoon();
   if (pushHist) histSoon();
 }
@@ -1126,6 +1130,40 @@ $('strip').addEventListener('click', e => { if (e.target.closest('#addMore')) { 
 const go = d => { if (!slides.length) return; cur = (cur + d + slides.length) % slides.length; sel = null; refresh(); };
 function move(d){ const j = cur + d; if (j < 0 || j >= slides.length) return; [slides[cur], slides[j]] = [slides[j], slides[cur]]; cur = j; refresh(true); }
 $('left').onclick = () => move(-1); $('right').onclick = () => move(1);
+/* Zastąp: nowe zdjęcie/film, napisy i ustawienia slajdu zostają */
+const isVidF = f => f.type.startsWith('video/') || /\.(mov|mp4|m4v)$/i.test(f.name);
+const loadMedia = f => isVidF(f) ? loadVid(f, {}) : new Promise(res => { const url = URL.createObjectURL(f), img = new Image(); img.onload = () => res({img, url, blob: f}); img.onerror = () => res(null); img.src = url; });
+let repS = null;
+$('rep').onclick = () => { repS = slides[cur] || null; if (repS) $('repFile').click(); };
+$('repFile').addEventListener('change', async e => { const f = e.target.files[0], s = repS; e.target.value = ''; repS = null; if (!f || !s) return;
+  const m = await loadMedia(f); if (!m) { msg('Nie udało się wczytać pliku.'); return; } if (!slides.includes(s)) return;
+  if (s.vid) { try { s.img.pause(); s.img.remove(); } catch (er) {} } try { URL.revokeObjectURL(s.url); } catch (er) {}
+  delete s.srcNode; delete s.dest;
+  Object.assign(s, {img: m.img, url: m.url, blob: m.blob, vid: !!m.vid, thumb: m.thumb || '', ox: 0, oy: 0, zoom: 1});
+  refresh(true); });
+/* przeciąganie kafelków: przytrzymaj, przesuń, puść = zamiana miejscami */
+(function(){ const strip = $('strip'); let st = null, noClick = 0;
+  const end = ok => { if (!st) return; clearTimeout(st.tm); cancelAnimationFrame(st.raf); const {el, tgt, on} = st; st = null; strip.classList.remove('dragging');
+    if (!on) return; noClick = Date.now(); el.classList.remove('drg'); el.style.transform = ''; el.style.pointerEvents = ''; tgt?.classList.remove('tgt');
+    if (!ok || !tgt) return; const i = +el.dataset.i, j = +tgt.dataset.i; if (i === j || !slides[i] || !slides[j]) return;
+    [slides[i], slides[j]] = [slides[j], slides[i]]; if (cur === i) cur = j; else if (cur === j) cur = i; sel = null; refresh(true); };
+  const place = () => { if (!st || !st.on) return; const r = strip.getBoundingClientRect(), x = st.x; const ed = 44;
+    const v = x < r.left + ed ? -Math.ceil((r.left + ed - x) / 4) : x > r.right - ed ? Math.ceil((x - r.right + ed) / 4) : 0; if (v) strip.scrollLeft += v;
+    st.el.style.transform = `translateX(${x - st.x0 + strip.scrollLeft - st.sl0}px) scale(1.06)`;
+    const t = document.elementFromPoint(x, st.y)?.closest('#strip .th'); const nt = t && t !== st.el ? t : null;
+    if (nt !== st.tgt) { st.tgt?.classList.remove('tgt'); nt?.classList.add('tgt'); st.tgt = nt; }
+    st.raf = requestAnimationFrame(place); };
+  strip.addEventListener('pointerdown', e => { const el = e.target.closest('.th'); if (!el || e.target.closest('.x') || (e.pointerType === 'mouse' && e.button)) return;
+    end(false); st = {el, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, sl0: strip.scrollLeft, on: false, tgt: null};
+    st.tm = setTimeout(() => { if (!st) return; st.on = true; st.sl0 = strip.scrollLeft; st.x0 = st.x; strip.classList.add('dragging'); el.classList.add('drg'); el.style.pointerEvents = 'none'; try { navigator.vibrate?.(15); } catch (er) {} place(); }, 380); });
+  addEventListener('pointermove', e => { if (!st || e.pointerId !== st.id) return; st.x = e.clientX; st.y = e.clientY; if (!st.on && Math.hypot(e.clientX - st.x0, e.clientY - st.y0) > 9) end(false); });
+  addEventListener('pointerup', e => { if (st && e.pointerId === st.id) end(true); });
+  addEventListener('pointercancel', e => { if (st && e.pointerId === st.id && !st.on) end(false); });
+  strip.addEventListener('touchmove', e => { if (st?.on) { e.preventDefault(); const p = e.touches[0]; if (p) { st.x = p.clientX; st.y = p.clientY; } } }, {passive: false});
+  addEventListener('touchend', () => { if (st?.on) end(true); }); addEventListener('touchcancel', () => { if (st?.on) end(false); });
+  strip.addEventListener('contextmenu', e => { if (e.target.closest('.th')) e.preventDefault(); });
+  strip.addEventListener('click', e => { if (Date.now() - noClick < 450) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();
 $('askNo').onclick = () => $('ask').classList.remove('on');
 $('ask').addEventListener('click', e => { if (e.target.id === 'ask') $('ask').classList.remove('on'); });
 $('askYes').onclick = () => { $('ask').classList.remove('on'); $('del').click(); };
