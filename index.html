@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1c1b">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -41,6 +41,7 @@ html,body,*{touch-action:manipulation}
 #tag.on{opacity:1}
 #empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
 #empty button{display:grid;gap:10px;justify-items:center;padding:28px 24px;border:1.5px dashed var(--line);border-radius:18px;color:var(--mute);font-weight:500;font-size:15px;max-width:300px}
+#empty{grid-template-rows:1fr auto;z-index:3}#empty .ebk{display:block;border:0;padding:10px 14px;font-size:13px;color:var(--mute);text-decoration:underline;max-width:none}
 #empty b{color:var(--ink);font-size:18px}
 #empty svg{width:40px;height:40px;color:var(--acc)}
 #strip{grid-area:strip;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--bar);border-top:1px solid var(--line);scrollbar-width:none}
@@ -262,7 +263,7 @@ body.editing .card .ed{display:none}
     <button id="styAll" hidden>Zastosuj styl na wszystkich</button>
     <div id="trash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>
     <div id="fsbar"><button class="fsb" id="fsDone">Gotowe</button><span id="fsCount"></span><button class="fsb" id="fsAdd" aria-label="Dodaj napis">Aa+</button></div>
-    <div id="empty"><button id="emptyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><b>Dodaj zdjęcia</b>wybierz gotowe zdjęcia do karuzeli, możesz kilka naraz</button></div>
+    <div id="empty"><button id="emptyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><b>Dodaj zdjęcia</b>wybierz gotowe zdjęcia do karuzeli, możesz kilka naraz</button><button id="emptyBk" class="ebk">Wczytaj kopię stylów i fontów</button></div>
   </div>
   <div id="side">
     <div id="panel">
@@ -380,8 +381,9 @@ body.editing .card .ed{display:none}
   <button class="btn acc" id="dlPhotos">Zapisz do Zdjęć (wszystkie)</button>
   <button class="btn" id="dlAll">Wszystkie slajdy (ZIP)</button>
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
+  <div class="row" style="margin-top:6px"><button class="btn" id="bkSave">Kopia stylów i fontów</button><button class="btn" id="bkLoad">Wczytaj kopię</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 40</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 41</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -1825,6 +1827,36 @@ setTab('tekst'); renderMine(); refresh(); histSoon(); histBtns(); restoreWork();
 Promise.all(Object.keys(FONTS).flatMap(k => [document.fonts.load(fontStr(k, 40)).catch(() => {}), document.fonts.load('italic ' + fontStr(k, 40).replace(/^italic /, '')).catch(() => {})])).then(() => { render(); thumbsSoon(); });
 document.fonts.ready.then(() => { render(); thumbsSoon(); });
 window.claude?.use?.('downloads').then(d => { downloads = d; }).catch(() => {});
+/* kopia: style, zmiany stylów, moje style, fonty, nakładki (bez zdjęć karuzeli) */
+const b64 = buf => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1] || ''); fr.readAsDataURL(new Blob([buf])); });
+const unb64 = s => { const bin = atob(s || ''), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+async function backupMake(){
+  const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  let fonts = []; try { fonts = await fdbDo('readonly', st => st.getAll()) || []; } catch (e) {}
+  let ov = []; try { ov = await idbGet('nakladki') || []; } catch (e) {}
+  return {app: 'napisy', v: 1, at: new Date().toISOString(), styl: ls('retroNapisyStyl3'), edyty: ls('retroNapisyEdyty'), moje: mine,
+    fonty: await Promise.all(fonts.map(async r => ({k: r.k, n: r.n, buf: await b64(r.buf), sup: r.sup ? await b64(r.sup) : null, range: r.range || ''}))),
+    nakladki: await Promise.all(ov.map(async m => ({id: m.id, mode: m.mode, type: m.blob?.type || 'image/png', b: await b64(await m.blob.arrayBuffer())})))};
+}
+async function backupLoad(d){
+  if (!d || d.app !== 'napisy') throw new Error('zly');
+  try { if (d.styl) localStorage.setItem('retroNapisyStyl3', d.styl); if (d.edyty) localStorage.setItem('retroNapisyEdyty', d.edyty); } catch (e) {}
+  const add = (d.moje || []).filter(p => p && p.id && !mine.some(m => m.id === p.id)); mine = mine.concat(add);
+  if (store) { for (const p of add) { try { await store.set(p); } catch (e) {} } } saveLocal();
+  for (const r of d.fonty || []) { const rec = {k: r.k, n: r.n, buf: unb64(r.buf)}; if (r.sup) { rec.sup = unb64(r.sup); rec.range = r.range; } try { await fdbDo('readwrite', st => st.put(rec, rec.k)); } catch (e) {} }
+  if ((d.nakladki || []).length) { let ov = []; try { ov = await idbGet('nakladki') || []; } catch (e) {}
+    (d.nakladki).forEach(m => { if (!ov.some(o => o.id === m.id)) ov.push({id: m.id, mode: m.mode, blob: new Blob([unb64(m.b)], {type: m.type})}); }); try { await idbSet('nakladki', ov); } catch (e) {} }
+  return {style: add.length, fonty: (d.fonty || []).length, nakladki: (d.nakladki || []).length};
+}
+$('bkSave').onclick = async () => { msg('Przygotowuję kopię…');
+  try { const d = await backupMake(), f = new File([JSON.stringify(d)], `napisy-kopia-${new Date().toISOString().slice(0, 10)}.json`, {type: 'application/json'});
+    if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f]}); msg('Kopia gotowa. Wybierz „Zapisz w Plikach”, jeśli jeszcze nie.'); return; } catch (e) { if (e?.name === 'AbortError') { msg('Anulowane.'); return; } } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); msg('Kopia zapisana w Pobranych.');
+  } catch (e) { msg('Nie udało się zrobić kopii.'); } };
+$('bkLoad').onclick = () => $('bkFile').click(); $('emptyBk').onclick = () => $('bkFile').click();
+$('bkFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('sheet').classList.add('on'); msg('Wczytuję kopię…');
+  try { const r = await backupLoad(JSON.parse(await f.text())); msg(`Wczytane: style ${r.style}, fonty ${r.fonty}, nakładki ${r.nakladki}. Uruchamiam ponownie…`); setTimeout(() => location.reload(), 1200); }
+  catch (er) { msg('To nie jest kopia z tej aplikacji.'); } });
 }
 /* bez systemowego zoomu po podwójnym stuknięciu */
 document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
