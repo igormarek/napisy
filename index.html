@@ -377,7 +377,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlAll">Wszystkie slajdy (ZIP)</button>
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 33</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 34</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -441,6 +441,7 @@ const FONTS = {
   bodoni: {g:'Kino', n:'Bodoni ciężkie', f:'"Bodoni Moda", Didot, serif', w:900},
   rubik:  {g:'Groteski', n:'Gruba okrągła (create)', f:'Rubik, "Inter Tight", sans-serif', w:800},
   tight:  {g:'Groteski', n:'Ciasna pogrubiona (pitching)', f:'"Inter Tight", "Helvetica Neue", sans-serif', w:700},
+  instrB: {g:'Szeryfy', n:'Wąski szeryf, gruby (reklama)', f:'"Instrument Serif", Georgia, serif', w:400, fb:.07},
   sfB:    {g:'Groteski', n:'Systemowa iPhone (SF), gruba', f:'-apple-system, "SF Pro Display", "Inter Tight", sans-serif', w:700},
   seg:    {g:'Maszyny i terminale', n:'Datownik (tylko cyfry)', f:'DSEG7, monospace', w:400}
 };
@@ -474,6 +475,7 @@ const PRESETS = [
   {n:'Ciasny biały, pitching', s:{font:'tight',font2:'tight',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,pos:'c',lower:true,stamp:false,hs:13,cs:5,ol:false,shadow:.7,dash:false,sq:1,ls:-.06,lh:.85}},
   {n:'Gruby żółty + pismo', s:{font:'rubik',font2:'brush',c1:'#ffd21f',c2:'#ffd21f',glow:.35,glitch:0,pos:'tc',lower:false,upper:true,stamp:false,hs:11,cs:4.2,ol:false,shadow:.6,dash:false,sq:1,ls:.02,lh:.95}},
   {main:1, n:'Biały ciasny, środek', s:{font:'sfB',font2:'sfB',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,pos:'c',lower:false,upper:false,stamp:false,hs:10,cs:4,ol:false,shadow:.6,dash:false,sq:1,ls:-.06,lh:.95}},
+  {main:1, n:'Kremowy szeryf, kursywa w gwiazdkach', s:{font:'instrB',font2:'instrB',c1:'#f7f0d6',c2:'#f7f0d6',glow:0,glitch:0,pos:'c',lower:false,upper:true,stamp:false,hs:13,cs:4,ol:false,shadow:.45,dash:false,sq:1,ls:-.015,lh:.9,starI:true,fb:.075}},
   {film:1, n:'Nienawiść', s:{font:'exa',font2:'helvb',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,pos:'c',lower:false,upper:true,stamp:false,hs:9.5,cs:3.2,ol:false,shadow:.8,dash:false,sq:1,ls:-.02,lh:.95}},
   {film:1, n:'Drive', s:{font:'dafoe',font2:'helv',c1:'#ff3d9a',c2:'#ffd6ea',glow:.6,glitch:0,pos:'bl',lower:false,upper:false,stamp:false,hs:13,cs:2.8,ol:false,shadow:.3,dash:false,sq:1,ls:0,lh:1}},
   {film:1, n:'Siódma pieczęć', s:{font:'garam',font2:'garamI',c1:'#f4efe6',c2:'#f4efe6',glow:.1,glitch:0,pos:'bc',lower:false,upper:true,stamp:false,hs:7,cs:3.4,ol:false,shadow:.6,dash:false,sq:1,ls:.18,lh:1.1}},
@@ -488,7 +490,7 @@ const PRESETS = [
 const POS = [['tl','↖'],['tc','↑'],['',''],['',''],['c','•'],['',''],['bl','↙'],['bc','↓'],['br','↘']];
 
 const today = () => { const d = new Date(); return "'" + String(d.getFullYear()).slice(2) + ' ' + String(d.getMonth()+1).padStart(2,'0') + ' ' + String(d.getDate()).padStart(2,'0'); };
-const BASE = {upper:false, c3:'#ff7a2f', bst:'jasny', bsz:4.2, bspr:1, ol:false, olc:'#000000', olw:.09, shadow:0, dash:false, sq:1, ls:0, lh:1.08, glitch:0};
+const BASE = {starI:false, fb:0, upper:false, c3:'#ff7a2f', bst:'jasny', bsz:4.2, bspr:1, ol:false, olc:'#000000', olw:.09, shadow:0, dash:false, sq:1, ls:0, lh:1.08, glitch:0};
 PRESETS.forEach(p => p.s = Object.assign({}, BASE, p.s));
 /* ---------- faktury starego zdjęcia (tylko ręcznie, domyślnie wyłączone) ---------- */
 const TEXUI = [
@@ -1401,9 +1403,10 @@ function glowText(c, lines, x, y, lh, color, glow, glitch, W, sq, st){
   const each = (fn, dx = 0, dy = 0, col) => { let on = false; lines.forEach((l,i) => { c.save(); c.translate(x + dx, y + i*lh + dy); c.scale(sq, 1);
     if (l.indexOf('*') < 0 && !on) fn(l);
     else { const list = []; let buf = ''; for (const ch of l) { if (ch === '*') { if (buf) list.push([buf, on]); buf = ''; on = !on; } else buf += ch; } if (buf) list.push([buf, on]);
-      const al = c.textAlign, base = c.fillStyle, bsh = c.shadowColor, tw = list.reduce((a, s) => a + c.measureText(s[0]).width, 0); let px0 = al === 'center' ? -tw/2 : al === 'right' ? -tw : 0; c.textAlign = 'left';
-      list.forEach(([s, a]) => { if (col) { c.fillStyle = a ? accC : base; if (col === 2) c.shadowColor = a ? accC : bsh; } c.save(); c.translate(px0, 0); fn(s); c.restore(); px0 += c.measureText(s).width; });
-      c.fillStyle = base; c.shadowColor = bsh; c.textAlign = al; }
+      const fB = c.font, fI = /italic/.test(fB) ? fB.replace('italic ', '') : 'italic ' + fB, setF = a => { if (st.starI) c.font = a ? fI : fB; }, wOf = (s, a) => { setF(a); const w = c.measureText(s).width; c.font = fB; return w; };
+      const al = c.textAlign, base = c.fillStyle, bsh = c.shadowColor, tw = list.reduce((acc, s) => acc + wOf(s[0], s[1]), 0); let px0 = al === 'center' ? -tw/2 : al === 'right' ? -tw : 0; c.textAlign = 'left';
+      list.forEach(([s, a]) => { if (col && !st.starI) { c.fillStyle = a ? accC : base; if (col === 2) c.shadowColor = a ? accC : bsh; } c.save(); c.translate(px0, 0); setF(a); fn(s); c.restore(); px0 += wOf(s, a); });
+      c.fillStyle = base; c.shadowColor = bsh; c.textAlign = al; c.font = fB; }
     c.restore(); }); };
   const fill = l => c.fillText(l, 0, 0);
   c.save();
@@ -1418,6 +1421,7 @@ function glowText(c, lines, x, y, lh, color, glow, glitch, W, sq, st){
   if (glow > 0) { c.shadowColor = color; c.fillStyle = color; c.shadowBlur = blur * 2.2; c.globalAlpha = 0.55; each(fill, 0, 0, 2); c.shadowBlur = blur * 0.7; c.globalAlpha = 0.9; each(fill, 0, 0, 2); }
   c.shadowBlur = 0; c.shadowColor = 'transparent'; c.globalAlpha = 1;
   if (st.ol) { c.lineJoin = 'round'; c.miterLimit = 2; c.strokeStyle = st.olc; c.lineWidth = px * st.olw * 2; each(l => c.strokeText(l, 0, 0)); }
+  if (st.fb > 0) { c.lineJoin = 'round'; c.strokeStyle = st.ol ? mix(color, glow * 0.15) : core; c.lineWidth = px * st.fb; each(l => c.strokeText(l, 0, 0)); }
   c.fillStyle = st.ol ? mix(color, glow * 0.15) : core; each(fill, 0, 0, 1);
   c.restore();
 }
@@ -1560,7 +1564,7 @@ function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
     c.textAlign = al; c.textBaseline = 'top';
     c.font = fontStr(M.key, M.px); c.letterSpacing = `${M.ls}px`;
     const col = L.bg === 'solid' ? (isLight(M.color) ? '#111111' : '#ffffff') : M.color;
-    const stx = L.bg === 'solid' ? Object.assign({}, st, {shadow:0, ol:false}) : st;
+    let stx = L.bg === 'solid' ? Object.assign({}, st, {shadow:0, ol:false}) : st; const ffb = FONTS[M.key]?.fb || 0; if (ffb > (stx.fb || 0)) stx = Object.assign({}, stx, {fb: ffb});
     glowText(c, M.lines, lx, top, M.lh, col, L.bg === 'solid' ? 0 : (M.head ? st.glow : st.glow * .8), L.bg ? 0 : (M.head ? st.glitch : st.glitch * .5), W, M.sq, stx);
     c.letterSpacing = '0px'; c.restore();
     outBoxes && outBoxes.push({id:L.id, cx:p.cx, cy:p.cy, w:M.w, h:M.h, r:L.auto ? 0 : (L.r || 0), x0:p.cx - M.w/2, x1:p.cx + M.w/2, y0:p.cy - M.h/2, y1:p.cy + M.h/2, al});
