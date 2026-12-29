@@ -149,10 +149,10 @@ body.fs #cv{border-radius:0;box-shadow:none}
 #edFonts button.on{background:#fff;color:#111}
 #edCols button{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #fff}
 #edCols button.on{outline:2px solid #fff;outline-offset:2px;transform:scale(1.1)}
-#trash{position:absolute;left:50%;bottom:calc(var(--sb) + 18px);transform:translateX(-50%);width:56px;height:56px;border-radius:50%;display:none;place-items:center;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.8);color:#fff;z-index:4;transition:transform .12s,background .12s;pointer-events:none}
+#trash{position:absolute;right:12px;top:12px;width:56px;height:56px;border-radius:50%;display:none;place-items:center;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.8);color:#fff;z-index:4;transition:transform .12s,background .12s;pointer-events:none}
 #trash svg{width:26px;height:26px}
 body.dragging #trash{display:grid}
-#trash.hot{transform:translateX(-50%) scale(1.25);background:#e5484d;border-color:#e5484d}
+#trash.hot{transform:scale(1.25);background:#e5484d;border-color:#e5484d}
 body.dragging #fsbar{opacity:0}
 .bub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:start;margin-bottom:8px}
 .bub .side{height:44px;padding:0 10px;border-radius:10px;background:var(--bg);font-size:12px;color:var(--mute);white-space:nowrap}
@@ -383,7 +383,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <div class="row" style="margin-top:6px"><button class="btn" id="bkSave">Kopia stylów i fontów</button><button class="btn" id="bkLoad">Wczytaj kopię</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 41</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 42</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -1335,17 +1335,17 @@ function hit(p){
 const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 function toFront(L){ const s = slides[cur]; s.layers = s.layers.filter(x => x !== L); s.layers.push(L); }
 function fix(L, b){ if (!L.auto) return; L.auto = false; L.x = b.cx / 1080; L.y = b.cy / (+S.fmt); if (L.t !== 'bub') L.al = b.al; }
-function trashHit(e){ const r = $('trash').getBoundingClientRect(); return Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2)) < 48; }
+function trashHit(e){ const r = $('trash').getBoundingClientRect(); return Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2)) < 40; }
 function snapMove(L, b, nx, ny){
   const W = 1080, H = +S.fmt, T = 16, m = W * .075; guides = [];
   let cx = nx * W, cy = ny * H; const hw = b.w/2, hh = b.h/2;
-  const xs = [[W/2, 'c', 'v'], [m + hw, 'l', 'm'], [W - m - hw, 'r', 'm']], ys = [[H/2, 'c', 'h']];
+  const xs = [[W/2, 'c', 'v'], [m + hw, 'l', 'm'], [W - m - hw, 'r', 'm']], ys = [[H/2, 'c', 'h'], [m + hh, 't', 'm'], [H - m - hh, 'b', 'm']];
   boxes.forEach(o => { if (o.id === L.id) return; xs.push([o.cx, 'c', 'o'], [o.x0 + hw, 'l', 'o'], [o.x1 - hw, 'r', 'o']); ys.push([o.cy, 'c', 'o']); });
   let bx = null, by = null;
   xs.forEach(([v, k, t]) => { const d = Math.abs(cx - v); if (d < T && (!bx || d < bx.d)) bx = {d, v, k, t}; });
   ys.forEach(([v, k, t]) => { const d = Math.abs(cy - v); if (d < T && (!by || d < by.d)) by = {d, v, k, t}; });
   if (bx) { cx = bx.v; const gx = bx.k === 'c' ? cx : bx.k === 'l' ? cx - hw : cx + hw; guides.push({v:true, at:gx, kind:bx.t}); }
-  if (by) { cy = by.v; guides.push({v:false, at:cy, kind:by.t}); }
+  if (by) { cy = by.v; const gy = by.k === 't' ? cy - hh : by.k === 'b' ? cy + hh : cy; guides.push({v:false, at:gy, kind:by.t}); }
   if (by?.t === 'h' || bx?.t === 'v') try { navigator.vibrate?.(5); } catch (e) {}
   L.x = cx / W; L.y = cy / H;
 }
