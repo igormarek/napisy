@@ -14,7 +14,7 @@
 <title>Retro napisy na karuzele</title>
 <meta name="claude:search" content="Edytor napisów na karuzele Instagram w formie aplikacji na telefon: duży podgląd, pasek slajdów i narzędzia w zakładkach na dole. Napisy są warstwami, które przesuwa się, obraca i skaluje palcami z przyciąganiem do linii pomocniczych i koszem, jak w edycji Stories. Retro style napisów z podświetleniem, obrysem, ziarnem i datownikiem, dymki wiadomości (także jedna pod drugą), nagłówki inspirowane filmami (Nienawiść, Drive, Twin Peaks i inne), wyróżnianie słów kolorem, zapis do Zdjęć, faktury starego zdjęcia (ziarno, papier, kurz, plamki, prześwietlenia), pełny ekran, cofanie i własne presety. Formaty 4:5 (post), 9:16 (stories) i stories z poziomym kadrem kinowym 5:4 na czarnym tle. Slajdem może być też wideo: napisy i dymki na filmie, zapis MP4 z dźwiękiem. Eksport do JPG lub ZIP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;0,800;1,500;1,600;1,700&family=Outfit:wght@300;400&family=Pathway+Gothic+One&family=Unbounded:wght@800&family=Syncopate:wght@400;700&family=Lexend+Exa:wght@900&family=Mr+Dafoe&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=IM+Fell+English+SC&family=Alfa+Slab+One&family=Gloock&family=Oswald:wght@600&family=Bodoni+Moda:opsz,wght@6..96,900&family=Rubik:wght@800&family=Anton&family=Permanent+Marker&family=Caveat+Brush&family=Archivo+Narrow:wght@400;600;700&family=Archivo+Black&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Space+Mono:wght@400;700&family=Share+Tech+Mono&family=Instrument+Serif:ital@0;1&family=Abril+Fatface&family=Playfair+Display:ital,wght@0,500;1,700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,800;1,600&family=Shrikhand&family=Lilita+One&family=Righteous&family=Limelight&family=Poiret+One&family=Monoton&family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;0,800;1,500;1,600;1,700&family=Outfit:wght@300;400&family=Pathway+Gothic+One&family=Unbounded:wght@800&family=Syncopate:wght@400;700&family=Lexend+Exa:wght@900&family=Mr+Dafoe&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=IM+Fell+English+SC&family=Alfa+Slab+One&family=Gloock&family=Oswald:wght@600&family=Bodoni+Moda:opsz,wght@6..96,900&family=Rubik:wght@800&family=Anton&family=Permanent+Marker&family=Caveat+Brush&family=Archivo+Narrow:wght@400;600;700&family=Archivo+Black&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Space+Mono:wght@400;700&family=Share+Tech+Mono&family=Instrument+Serif:ital@0;1&family=Abril+Fatface&family=Playfair+Display:ital,wght@0,500;1,700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,800;1,600&family=Shrikhand&family=Ultra&family=Lilita+One&family=Righteous&family=Limelight&family=Poiret+One&family=Monoton&family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
 <style>@font-face {
   font-family: 'Fraunces Soft';
   font-style: normal;
@@ -399,7 +399,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <div class="row" style="margin-top:6px"><button class="btn" id="bkSave">Kopia stylów i fontów</button><button class="btn" id="bkLoad">Wczytaj kopię</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 43</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 44</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -464,6 +464,7 @@ const FONTS = {
   rubik:  {g:'Groteski', n:'Gruba okrągła (create)', f:'Rubik, "Inter Tight", sans-serif', w:800},
   tight:  {g:'Groteski', n:'Ciasna pogrubiona (pitching)', f:'"Inter Tight", "Helvetica Neue", sans-serif', w:600},
   sfB:    {g:'Groteski', n:'Systemowa iPhone (SF), gruba', f:'-apple-system, "SF Pro Display", "Inter Tight", sans-serif', w:600},
+  ultra:  {g:'Lata 70.', n:'Ciężka antykwa, wąska (Romans)', f:'Ultra, Georgia, serif', w:400},
   coop:   {g:'Lata 70.', n:'Miękka gruba antykwa (plakat)', f:'"Fraunces Soft", Georgia, serif', w:900},
   lilita: {g:'Lata 70.', n:'Gruba zaokrąglona (plakat)', f:'"Lilita One", Rubik, sans-serif', w:400},
   playR:  {g:'Szeryfy', n:'Elegancka antykwa (plakat)', f:'"Playfair Display", Georgia, serif', w:500},
@@ -500,10 +501,10 @@ const PRESETS = [
   {n:'Gruby żółty + pismo', s:{font:'rubik',font2:'brush',c1:'#ffd21f',c2:'#ffd21f',glow:.35,glitch:0,pos:'tc',lower:false,upper:true,stamp:false,hs:11,cs:4.2,ol:false,shadow:.6,dash:false,sq:1,ls:.02,lh:.95}},
   {main:1, n:'Biały ciasny, środek', s:{font:'sfB',font2:'sfB',c1:'#ffffff',c2:'#ffffff',glow:0,glitch:0,pos:'c',lower:false,upper:false,stamp:false,hs:10,cs:4,ol:false,shadow:.6,dash:false,sq:1,ls:-.06,lh:.95}},
   {film:1, n:'Kocham ziemniaki', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.01,font:'anton',font2:'black',c1:'#151210',c2:'#151210',pos:'tc',upper:true,lower:false,hs:19,cs:3.2,sq:.55,lh:.82}},
-  {film:1, n:'Świat jest okrutny', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:true,ls:0,font:'shrik',font2:'garamI',c1:'#f3b6bf',c2:'#f3b6bf',pos:'tc',upper:true,lower:false,hs:14,cs:4,sq:1,lh:.95,olc:'#fbefdc',olw:.05,ext:.08,extc:'#e8833a'}},
-  {film:1, n:'Tańcuj!', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.02,font:'anton',font2:'garam',c1:'#2d4a3e',c2:'#2d4a3e',pos:'bc',upper:true,lower:false,hs:26,cs:3.4,sq:.95,lh:.84}},
+  {film:1, n:'Świat jest okrutny', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:true,ls:0,font:'right',font2:'garamI',c1:'#f3b6bf',c2:'#f3b6bf',pos:'tc',upper:true,lower:false,hs:13,cs:4,sq:1,lh:.95,olc:'#fbefdc',olw:.05,ext:.08,extc:'#e8833a'}},
+  {film:1, n:'Tańcuj!', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.035,font:'anton',font2:'garam',c1:'#2d4a3e',c2:'#2d4a3e',pos:'bc',upper:true,lower:false,hs:25,cs:3.4,sq:1,lh:.84}},
   {film:1, n:'Młodość', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,font:'garam',font2:'garam',c1:'#5d6d55',c2:'#5d6d55',pos:'bl',upper:true,lower:false,hs:8,cs:3.2,sq:1,lh:1}},
-  {film:1, n:'Romans', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,font:'alfa',font2:'garam',c1:'#f2dcb2',c2:'#f2dcb2',pos:'tc',upper:true,lower:false,hs:20,cs:3.2,sq:.95,lh:.92,ext:.07,extc:'#17120e'}},
+  {film:1, n:'Romans', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.005,font:'ultra',font2:'garam',c1:'#f2dcb2',c2:'#f2dcb2',pos:'tc',upper:true,lower:false,hs:26,cs:3.2,sq:.54,lh:.9,ext:.06,extc:'#17120e'}},
   {film:1, n:'The baddest', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.005,font:'black',font2:'garam',c1:'#1e1c1a',c2:'#1e1c1a',pos:'tl',upper:true,lower:false,hs:19,cs:3.2,sq:.62,lh:.86}},
   {film:1, n:'Żyj dla siebie', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.03,font:'interBI',font2:'interBI',c1:'#ebe6df',c2:'#ebe6df',pos:'tl',upper:false,lower:true,hs:15,cs:4,sq:1,lh:.9}},
   {film:1, n:'Tęsknię za tym', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:true,ls:-.01,font:'coop',font2:'coop',c1:'#d8473a',c2:'#d8473a',pos:'tc',upper:false,lower:false,hs:11,cs:4,sq:.98,lh:.88,olc:'#f4e8d0',olw:.05,ext:.035,extc:'#5b2418'}},
