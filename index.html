@@ -14,7 +14,7 @@
 <title>Retro napisy na karuzele</title>
 <meta name="claude:search" content="Edytor napisów na karuzele Instagram w formie aplikacji na telefon: duży podgląd, pasek slajdów i narzędzia w zakładkach na dole. Napisy są warstwami, które przesuwa się, obraca i skaluje palcami z przyciąganiem do linii pomocniczych i koszem, jak w edycji Stories. Retro style napisów z podświetleniem, obrysem, ziarnem i datownikiem, dymki wiadomości (także jedna pod drugą), nagłówki inspirowane filmami (Nienawiść, Drive, Twin Peaks i inne), wyróżnianie słów kolorem, zapis do Zdjęć, faktury starego zdjęcia (ziarno, papier, kurz, plamki, prześwietlenia), pełny ekran, cofanie i własne presety. Formaty 4:5 (post), 9:16 (stories) i stories z poziomym kadrem kinowym 5:4 na czarnym tle. Slajdem może być też wideo: napisy i dymki na filmie, zapis MP4 z dźwiękiem. Eksport do JPG lub ZIP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;0,800;1,500;1,600;1,700&family=Outfit:wght@300;400&family=Pathway+Gothic+One&family=Unbounded:wght@800&family=Syncopate:wght@400;700&family=Lexend+Exa:wght@900&family=Mr+Dafoe&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=IM+Fell+English+SC&family=Alfa+Slab+One&family=Gloock&family=Oswald:wght@600&family=Bodoni+Moda:opsz,wght@6..96,900&family=Rubik:wght@800&family=Anton&family=Permanent+Marker&family=Caveat+Brush&family=Archivo+Narrow:wght@400;600;700&family=Archivo+Black&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Space+Mono:wght@400;700&family=Share+Tech+Mono&family=Instrument+Serif:ital@0;1&family=Abril+Fatface&family=Playfair+Display:ital,wght@0,500;1,700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,800;1,600&family=Shrikhand&family=Ultra&family=Lilita+One&family=Righteous&family=Limelight&family=Poiret+One&family=Monoton&family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;0,800;1,500;1,600;1,700&family=Outfit:wght@300;400&family=Pathway+Gothic+One&family=Unbounded:wght@800&family=Syncopate:wght@400;700&family=Lexend+Exa:wght@900&family=Mr+Dafoe&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=IM+Fell+English+SC&family=Alfa+Slab+One&family=Gloock&family=Oswald:wght@600&family=Bodoni+Moda:opsz,wght@6..96,900&family=Rubik:wght@800&family=Anton&family=Permanent+Marker&family=Caveat+Brush&family=Archivo+Narrow:wght@400;600;700&family=Archivo+Black&family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Space+Mono:wght@400;700&family=Share+Tech+Mono&family=Instrument+Serif:ital@0;1&family=Abril+Fatface&family=Playfair+Display:ital,wght@0,500;1,700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,wght@0,800;1,600&family=Shrikhand&family=Ultra&family=Lilita+One&family=Righteous&family=Limelight&family=Poiret+One&family=Monoton&family=VT323&family=Silkscreen&family=Neonderthaw&family=Tilt+Neon&family=Yellowtail&family=Fascinate&family=Modak&family=Gluten:wght@800&family=Staatliches&family=Bevan&family=Dela+Gothic+One&family=Lobster&family=Bungee&family=Bungee+Shade&family=Sancreek&family=Kaushan+Script&family=Titan+One&family=Smokum&family=Six+Caps&display=swap" rel="stylesheet">
 <style>@font-face {
   font-family: 'Fraunces Soft';
   font-style: normal;
@@ -399,7 +399,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <div class="row" style="margin-top:6px"><button class="btn" id="bkSave">Kopia stylów i fontów</button><button class="btn" id="bkLoad">Wczytaj kopię</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 44</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 45</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -468,6 +468,23 @@ const FONTS = {
   coop:   {g:'Lata 70.', n:'Miękka gruba antykwa (plakat)', f:'"Fraunces Soft", Georgia, serif', w:900},
   lilita: {g:'Lata 70.', n:'Gruba zaokrąglona (plakat)', f:'"Lilita One", Rubik, sans-serif', w:400},
   playR:  {g:'Szeryfy', n:'Elegancka antykwa (plakat)', f:'"Playfair Display", Georgia, serif', w:500},
+  neond:  {g:'Neony i szyldy', n:'Neon pisany (rurki)', f:'Neonderthaw, cursive', w:400},
+  tiltN:  {g:'Neony i szyldy', n:'Neon prosty (PRL)', f:'"Tilt Neon", sans-serif', w:400},
+  yellowt:{g:'Neony i szyldy', n:'Pismo z szyldu', f:'Yellowtail, cursive', w:400},
+  lobster:{g:'Neony i szyldy', n:'Szyld motelu', f:'Lobster, cursive', w:400},
+  kaushan:{g:'Neony i szyldy', n:'Szyld malowany pędzlem', f:'"Kaushan Script", cursive', w:400},
+  bungee: {g:'Neony i szyldy', n:'Szyld blokowy', f:'Bungee, sans-serif', w:400},
+  bungeeS:{g:'Neony i szyldy', n:'Szyld z cieniem (diner)', f:'"Bungee Shade", sans-serif', w:400},
+  sancr:  {g:'Neony i szyldy', n:'Dziki Zachód (Route 66)', f:'Sancreek, serif', w:400},
+  smokum: {g:'Kino', n:'Western, wąski', f:'Smokum, serif', w:400},
+  sixcaps:{g:'Kino', n:'Bardzo wąski afisz', f:'"Six Caps", sans-serif', w:400},
+  bevan:  {g:'Plakat PRL', n:'Ciężka slab (Orbis)', f:'Bevan, serif', w:400},
+  fascin: {g:'Plakat PRL', n:'Cyrk (szkoła plakatu)', f:'Fascinate, serif', w:400},
+  modak:  {g:'Plakat PRL', n:'Bańki (szkoła plakatu)', f:'Modak, sans-serif', w:400},
+  gluten: {g:'Plakat PRL', n:'Miękka odręczna gruba', f:'Gluten, sans-serif', w:800},
+  staat:  {g:'Plakat PRL', n:'Wąska propagandowa', f:'Staatliches, sans-serif', w:400},
+  dela:   {g:'Plakat PRL', n:'Szeroka gruba (sztuka użytkowa)', f:'"Dela Gothic One", sans-serif', w:400},
+  titan:  {g:'Plakat PRL', n:'Gruba zaokrąglona (zabawki)', f:'"Titan One", sans-serif', w:400},
   seg:    {g:'Maszyny i terminale', n:'Datownik (tylko cyfry)', f:'DSEG7, monospace', w:400}
 };
 const PRESETS = [
@@ -513,7 +530,27 @@ const PRESETS = [
   {film:1, n:'Sekretem życia', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.01,font:'oswald',font2:'oswald',c1:'#171717',c2:'#171717',pos:'tl',upper:true,lower:false,hs:11,cs:4,sq:.82,lh:1.3,boxc:['#4b5ba6','#f0d64a','#d6453b','#4f9a4b','#e7863b']}},
   {film:1, n:'Jeśli może być gorzej', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:true,ls:-.02,font:'lilita',font2:'lilita',c1:'#d63e2c',c2:'#d63e2c',pos:'tc',upper:false,lower:true,hs:9,cs:4,sq:.92,lh:.9,olc:'#2a1712',olw:.045,ext:.03,extc:'#2a1712'}},
   {film:1, n:'Nie chodzi o perfekcję', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:true,ls:-.01,font:'rubik',font2:'rubik',c1:'#f3ebd8',c2:'#f3ebd8',pos:'tc',upper:false,lower:true,hs:6.5,cs:5,sq:1,lh:1.05,olc:'#3a2a20',olw:.07,ext:.04,extc:'#3a2a20'}},
-  {film:1, n:'Bój się i rób', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.02,font:'bodoni',font2:'garam',c1:'#efe4c9',c2:'#efe4c9',pos:'tc',upper:false,lower:false,hs:25,cs:3.2,sq:.7,lh:.8,ext:.04,extc:'#2a2838'}}
+  {film:1, n:'Bój się i rób', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-.02,font:'bodoni',font2:'garam',c1:'#efe4c9',c2:'#efe4c9',pos:'tc',upper:false,lower:false,hs:25,cs:3.2,sq:.7,lh:.8,ext:.04,extc:'#2a2838'}},
+  {film:1, n:'Neon PRL: kawiarnia', s:{glow:0.85,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:1.05,upper:false,lower:false,font:'neond',c1:'#ff7eb6',pos:'c',hs:17,font2:'neond',c2:'#ff7eb6'}},
+  {film:1, n:'Neon PRL: delikatesy', s:{glow:0.8,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0.04,cs:3.4,sq:1,lh:1.1,upper:true,lower:false,font:'tiltN',c1:'#8fe9ff',pos:'tc',hs:14,font2:'tiltN',c2:'#8fe9ff'}},
+  {film:1, n:'Neon: moda', s:{glow:0.7,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:1.05,upper:false,lower:false,font:'yellowt',c1:'#ffd35c',pos:'c',hs:18,font2:'yellowt',c2:'#ffd35c'}},
+  {film:1, n:'Szkoła plakatu: cyrk', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:true,ls:0,cs:3.4,sq:1,lh:0.9,upper:true,lower:false,font:'fascin',c1:'#e8392c',olc:'#f6ead2',olw:0.05,ext:0.06,extc:'#1f3d7a',pos:'tc',hs:26,font2:'fascin',c2:'#e8392c'}},
+  {film:1, n:'Szkoła plakatu: bańki', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:0.8,upper:false,lower:true,font:'modak',c1:'#f4c22f',ext:0.05,extc:'#c9302a',pos:'c',hs:20,font2:'modak',c2:'#f4c22f'}},
+  {film:1, n:'Szkoła plakatu: czerwień', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-0.02,cs:3.4,sq:1,lh:0.88,upper:false,lower:true,font:'gluten',c1:'#d8352b',pos:'tl',hs:16,font2:'gluten',c2:'#d8352b'}},
+  {film:1, n:'Plakat PRL: czyn', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0.01,cs:3.4,sq:1,lh:1.22,upper:true,lower:false,font:'staat',c1:'#f5ecd8',boxc:['#d23a2e'],pos:'tl',hs:14,font2:'staat',c2:'#f5ecd8'}},
+  {film:1, n:'Orbis, lata 60.', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:0.86,lh:0.92,upper:true,lower:false,font:'bevan',c1:'#f7e6c3',ext:0.05,extc:'#1f6f78',pos:'tc',hs:15,font2:'bevan',c2:'#f7e6c3'}},
+  {film:1, n:'Cepelia', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:1.3,upper:false,lower:true,font:'dela',c1:'#fdf4e1',boxc:['#e25b3f','#f2b93b','#3b78c6','#3f8f5a'],pos:'tl',hs:11,font2:'dela',c2:'#fdf4e1'}},
+  {film:1, n:'Zapałki', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:-0.01,cs:3.4,sq:1,lh:0.95,upper:true,lower:false,font:'dela',c1:'#f6e6bf',ext:0.06,extc:'#d1402f',pos:'c',hs:9,font2:'dela',c2:'#f6e6bf'}},
+  {film:1, n:'Zabawki z Polski', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:true,ls:0,cs:3.4,sq:1,lh:0.92,upper:false,lower:false,font:'titan',c1:'#5ec2c0',olc:'#fbf1dc',olw:0.06,ext:0.05,extc:'#e9552f',pos:'c',hs:15,font2:'titan',c2:'#5ec2c0'}},
+  {film:1, n:'Motel', s:{glow:0.55,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:1,upper:false,lower:false,font:'lobster',c1:'#ff5d7a',ext:0.04,extc:'#3a1233',pos:'c',hs:19,font2:'lobster',c2:'#ff5d7a'}},
+  {film:1, n:'Diner', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:1,upper:true,lower:false,font:'bungeeS',c1:'#e23b36',pos:'tc',hs:18,font2:'bungeeS',c2:'#e23b36'}},
+  {film:1, n:'Las Vegas', s:{glow:0.45,glitch:0,stamp:false,dash:false,shadow:0,ol:true,ls:0,cs:3.4,sq:1,lh:1,upper:true,lower:false,font:'bungee',c1:'#ffd84a',olc:'#e2332a',olw:0.08,pos:'c',hs:18,font2:'bungee',c2:'#ffd84a'}},
+  {film:1, n:'Route 66', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:0.95,upper:true,lower:false,font:'sancr',c1:'#f4d69b',ext:0.06,extc:'#7a2e1a',pos:'tc',hs:20,font2:'sancr',c2:'#f4d69b'}},
+  {film:1, n:'Szyld malowany', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:1,upper:false,lower:false,font:'kaushan',c1:'#ffffff',ext:0.05,extc:'#e0442f',pos:'c',hs:17,font2:'kaushan',c2:'#ffffff'}},
+  {film:1, n:'Western', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:0.92,lh:0.88,upper:true,lower:false,font:'smokum',c1:'#f1c14a',ext:0.05,extc:'#5a1f12',pos:'tc',hs:24,font2:'smokum',c2:'#f1c14a'}},
+  {film:1, n:'Technicolor', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:1,upper:false,lower:false,font:'yellowt',c1:'#ff3d2e',ext:0.06,extc:'#ffd23a',pos:'c',hs:20,font2:'yellowt',c2:'#ff3d2e'}},
+  {film:1, n:'Kino akcji', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0,cs:3.4,sq:1,lh:0.86,upper:true,lower:false,font:'sixcaps',c1:'#ffd23a',ext:0.025,extc:'#c0261d',pos:'bc',hs:26,font2:'sixcaps',c2:'#ffd23a'}},
+  {film:1, n:'Sci-fi z lat 60.', s:{glow:0,glitch:0,stamp:false,dash:false,shadow:0,ol:false,ls:0.02,cs:3.4,sq:1,lh:1.05,upper:true,lower:false,font:'syncB',c1:'#ff7a2f',ext:0.04,extc:'#2a1f4f',pos:'tc',hs:10,font2:'syncB',c2:'#ff7a2f'}}
 ];
 const POS = [['tl','↖'],['tc','↑'],['',''],['',''],['c','•'],['',''],['bl','↙'],['bc','↓'],['br','↘']];
 
