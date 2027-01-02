@@ -258,6 +258,15 @@ body.editing .card .ed{display:none}
   body.kb{--scrH:30vh}
 }
 @media(min-width:900px){#app{grid-template-areas:"top top" "stage side" "stage side"}#panel{overflow-y:auto}.fonts{grid-template-rows:repeat(6,48px)}}
+.sl.fl{grid-template-columns:100px minmax(0,1fr) 30px 26px 22px;gap:0 5px}.sl.fl button{min-width:0;padding:0;order:2}.sl.fl .flv{text-align:right}
+.fle,.flrs{display:grid;place-items:center;color:var(--mute)}.fle svg,.flrs svg{width:17px;height:17px}.fle.off{color:var(--acc)}
+.sl.fl .flq{width:22px;height:22px;min-height:0;justify-self:center;border:1.4px solid var(--mute);border-radius:50%;color:var(--mute);font:600 11px "Inter Tight";display:grid;place-items:center;align-self:center}
+.flh{display:flex;align-items:center;gap:6px;height:30px;color:var(--mute)}.flh b{font:600 11px "Inter Tight";letter-spacing:.14em;text-transform:uppercase}.flh i{margin-right:auto;font:500 11px "Inter Tight";font-style:normal;color:var(--acc);font-variant-numeric:tabular-nums}
+.flh button{min-width:28px;height:28px}.flh .flc{padding:0 9px;height:24px;border:1px solid var(--line);border-radius:999px;font:500 11px "Inter Tight";color:var(--mute)}.flh .flc.on{color:var(--ink);border-color:var(--acc)}
+#flStock{width:100%;height:40px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px;font:500 15px "Inter Tight";margin:2px 0 4px}
+.seg.flseg{display:flex;width:100%;margin:2px 0 4px}.seg.flseg button{flex:1}
+.flrec{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px;max-height:104px;overflow-y:auto}.flrec .chip{padding:7px 12px;font-size:13px}.flrec .chip span{margin-left:8px;opacity:.6}
+#flTip{position:fixed;left:16px;right:16px;z-index:50;background:#f4ecdc;color:#1a1713;border-radius:12px;padding:10px 14px;font:500 14px/1.35 "Inter Tight";box-shadow:0 6px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(6px);transition:.18s}#flTip.on{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -339,6 +348,10 @@ body.editing .card .ed{display:none}
         <div id="tex" hidden></div>
         <div class="tbtns"><button class="chip" id="tAll">Na wszystkie slajdy</button><button class="chip" id="tSeed">Losuj układ</button></div>
       </section>
+      <section class="pane" data-p="klisza">
+        <nav class="subs"><button data-s="film">Film</button><button data-s="ziarno">Ziarno</button><button data-s="ziarno2">Ziarno+</button><button data-s="tony">Tony</button><button data-s="halacja">Halacja</button><button data-s="odbitka">Odbitka</button><button data-s="przepisy">Przepisy</button></nav>
+        <div class="sub" data-s="film" id="fl_film"></div><div class="sub" data-s="ziarno" id="fl_ziarno"></div><div class="sub" data-s="ziarno2" id="fl_ziarno2"></div><div class="sub" data-s="tony" id="fl_tony"></div><div class="sub" data-s="halacja" id="fl_halacja"></div><div class="sub" data-s="odbitka" id="fl_odbitka"></div><div class="sub" data-s="przepisy" id="fl_przepisy"></div>
+      </section>
       <section class="pane" data-p="dymki">
         <nav class="subs"><button data-s="wiad">Wiadomości</button><button data-s="wyglad">Wygląd</button><button data-s="kolory">Kolory</button><button data-s="miejsce">Miejsce</button></nav>
         <div class="sub" data-s="wiad">
@@ -399,7 +412,7 @@ body.editing .card .ed{display:none}
   <button class="btn" id="dlOne">Tylko ten slajd (JPG)</button>
   <div class="row" style="margin-top:6px"><button class="btn" id="bkSave">Kopia stylów i fontów</button><button class="btn" id="bkLoad">Wczytaj kopię</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden>
   <button class="btn" id="shClose">Anuluj</button>
-  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 45</p>
+  <div id="msg" role="status"></div><p id="appv" style="margin:10px 0 0;text-align:center;font-size:11px;color:var(--mute)">wersja 46</p>
 </div></div>
 <div id="ask" role="dialog" aria-modal="true"><div class="box"><p>Usunąć to zdjęcie?</p><div class="row"><button class="btn" id="askNo">Anuluj</button><button class="btn" id="askYes">Usuń</button></div></div></div>
 <div id="galWrap"><p>Przytrzymaj obrazek i wybierz „Dodaj do Zdjęć”. Kolejność jak w karuzeli.</p><div id="gal"></div><button class="btn" id="galClose">Zamknij</button></div>
@@ -830,6 +843,7 @@ const TABS = [
   ['styl','Styl', I('<path d="M3 19 8 5l5 14"/><path d="M5 14h6"/><path d="M15 12.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM18 11v8"/>')],
   ['efekty','Efekty', I('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>')],
   ['faktury','Faktury', I('<path d="M4 4h16v13l-3 3-2-2-3 3-2-2-3 2-3-2z"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="12" r="1"/><path d="M8 14c1.5 1 3 1 4 0"/>')],
+  ['klisza','Klisza', I('<rect x="3" y="7" width="13" height="12" rx="2"/><path d="M16 10h5v6h-5"/><path d="M6 7V4.5h7V7"/><path d="M7 11v4M10 11v4M13 11v4"/>')],
   ['dymki','Dymki', I('<path d="M4 5h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H9l-4 3v-3a3 3 0 0 1-1-2.2V8a3 3 0 0 1 0 0z"/><path d="M20 10a2 2 0 0 1 1 1.7V15a2 2 0 0 1-1 1.7V19l-2.5-2"/>')],
   ['slajdy','Slajdy', I('<rect x="3" y="5" width="13" height="15" rx="2"/><path d="M19 7v12M22 9v8"/>')],
   ['blur','Blur', I('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5" stroke-dasharray="2 2.6"/><circle cx="12" cy="12" r="10" stroke-dasharray="1 3.2" opacity=".6"/>')],
@@ -1084,7 +1098,7 @@ const cloneLayers = Ls => Ls.map(L => JSON.parse(JSON.stringify(L)));
 /* ---------- history ---------- */
 let hist = [], hi = -1, ht = 0;
 let uidN = 0; const uidOf = s => s.uid || (s.uid = ++uidN);
-const snapState = () => JSON.stringify({S, ord: slides.map(uidOf), sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))});
+const snapState = () => JSON.stringify({S, ord: slides.map(uidOf), sl: slides.map(s => ({layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, film:s.film || null, tex:texOf(s)}))});
 function histSoon(){ workSoon(); clearTimeout(ht); ht = setTimeout(() => { const st = snapState(); if (hist[hi] === st) return; hist = hist.slice(0, hi + 1); hist.push(st); if (hist.length > 80) hist.shift(); hi = hist.length - 1; histBtns(); }, 350); }
 function histBtns(){ $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; }
 function restore(st){ const d = JSON.parse(st); S = d.S; if (d.ord && d.ord.length === slides.length) { const by = new Map(slides.map(s => [uidOf(s), s])), ns = d.ord.map(u => by.get(u)); if (ns.every(Boolean)) { const cs = slides[cur]; slides.splice(0, slides.length, ...ns); cur = Math.max(0, slides.indexOf(cs)); } } d.sl.forEach((x,i) => { if (slides[i]) Object.assign(slides[i], x); }); texOwner = slides[cur] || null; if (texOwner?.tex) Object.assign(S, TEXDEF, texOwner.tex); if (sel && !getL(sel)) sel = null; saveStyle(); refresh(false); }
@@ -1096,12 +1110,12 @@ let idbP = null, wt = 0, restored = false;
 function idb(){ if (!idbP) idbP = new Promise((res, rej) => { try { const r = indexedDB.open('retroNapisyPraca', 1); r.onupgradeneeded = () => r.result.createObjectStore('w'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return idbP; }
 async function idbSet(k, v){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('w', 'readwrite'); t.objectStore('w').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function idbGet(k){ const d = await idb(); return new Promise((res, rej) => { const r = d.transaction('w').objectStore('w').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-function workSoon(){ if (!restored) return; clearTimeout(wt); wt = setTimeout(() => idbSet('praca', {cur, slides: slides.map(s => ({blob:s.blob, vid:!!s.vid, layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, tex:texOf(s)}))}).catch(() => {}), 500); }
+function workSoon(){ if (!restored) return; clearTimeout(wt); wt = setTimeout(() => idbSet('praca', {cur, slides: slides.map(s => ({blob:s.blob, vid:!!s.vid, layers:cloneLayers(s.layers), zoom:s.zoom, ox:s.ox, oy:s.oy, fx:s.fx || null, film:s.film || null, tex:texOf(s)}))}).catch(() => {}), 500); }
 async function restoreWork(){
   try {
     const w = await Promise.race([idbGet('praca'), new Promise(r => setTimeout(() => r(null), 4000))]);
     if (!w || !w.slides?.length || slides.length) return;
-    const arr = await Promise.all(w.slides.map(x => new Promise(res => { if (!x.blob) return res(null); if (x.vid || (x.blob.type || '').startsWith('video/')) return loadVid(x.blob, {layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null, tex:x.tex || null}).then(res); const url = URL.createObjectURL(x.blob), img = new Image(); img.onload = () => res({blob:x.blob, img, url, layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null, tex:x.tex || null}); img.onerror = () => res(null); img.src = url; })));
+    const arr = await Promise.all(w.slides.map(x => new Promise(res => { if (!x.blob) return res(null); if (x.vid || (x.blob.type || '').startsWith('video/')) return loadVid(x.blob, {layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null, film:x.film || null, tex:x.tex || null}).then(res); const url = URL.createObjectURL(x.blob), img = new Image(); img.onload = () => res({blob:x.blob, img, url, layers:migrate(x), zoom:x.zoom || 1, ox:x.ox || 0, oy:x.oy || 0, fx:x.fx || null, film:x.film || null, tex:x.tex || null}); img.onerror = () => res(null); img.src = url; })));
     slides = arr.filter(Boolean); cur = Math.min(w.cur || 0, Math.max(0, slides.length - 1));
     refresh(true);
   } catch (e) {} finally { restored = true; }
@@ -1171,7 +1185,7 @@ $('file').addEventListener('change', e => { addFiles(e.target.files); e.target.v
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
 
-function refresh(pushHist){ texSwap(); vidPlay(); if (typeof fxSync === 'function') try { fxSync(); } catch (e) {}
+function refresh(pushHist){ texSwap(); vidPlay(); if (typeof fxSync === 'function') try { fxSync(); } catch (e) {} if (typeof flSync === 'function') try { flSync(); } catch (e) {}
   $('strip').innerHTML = slides.map((s,i) => `<button class="th${i===cur?' sel':''}" data-i="${i}" style="width:auto;height:124px;aspect-ratio:1080 / ${fmtOf(s)}" aria-label="Slajd ${i+1}"><img src="${s.thumb || s.url}" alt="">${s.vid ? '<span class="vb">▶︎</span>' : ''}<span class="n">${i+1}</span>${i===cur?'<span class="x" role="button" aria-label="Usuń zdjęcie">✕</span>':''}</button>`).join('') + '<button class="add" id="addMore" aria-label="Dodaj zdjęcia">+</button>';
   $('strip').querySelector('.sel')?.scrollIntoView({inline:'nearest', block:'nearest'});
   const s = slides[cur];
@@ -1632,7 +1646,8 @@ function lineBg(c, M, L, lx, top){
   M.lines.forEach((l, i) => { const w = M.lw[i]; if (!w) return; const x = L.al === 'left' ? lx : L.al === 'right' ? lx - w : lx - w/2; c.roundRect(x - padX, top + i*M.lh - padY, w + 2*padX, M.px * 1.15 + 2*padY, r); });
   c.fill(); c.restore();
 }
-function rawPhoto(c, s, W, H){ if (fxOn(s.fx)) { c.drawImage(fxPhoto(s, W, H), 0, 0, W, H); return; } rawPhoto0(c, s, W, H); }
+function rawPhoto(c, s, W, H){ if (filmOn(s.film)) { c.drawImage(filmPhoto(s, W, H), 0, 0, W, H); if (cmpNow && s === slides[cur]) { c.save(); c.beginPath(); c.rect(0, 0, W * flCmpX, H); c.clip(); rawPhotoB(c, s, W, H); c.restore(); } return; } rawPhotoB(c, s, W, H); }
+function rawPhotoB(c, s, W, H){ if (fxOn(s.fx)) { c.drawImage(fxPhoto(s, W, H), 0, 0, W, H); return; } rawPhoto0(c, s, W, H); }
 function rawPhoto0(c, s, W, H){ const img = s.img, sc = Math.max(W/img.width, H/img.height) * s.zoom, dw = img.width*sc, dh = img.height*sc; c.fillStyle = '#0a0a0a'; c.fillRect(0,0,W,H); c.drawImage(img, (W-dw)/2 * (1 + s.ox), (H-dh)/2 * (1 + s.oy), dw, dh); }
 const clampF = v => Number.isFinite(+v) ? Math.min(.97, Math.max(.03, +v)) : .5;
 function draw(c, s, i, n, W, H, st, noText, outBoxes, selId, gd){
@@ -1696,7 +1711,7 @@ const stageRO = new ResizeObserver(fit); stageRO.observe($('stage'));
 let raf = 0;
 function render(){ fit();
   cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(() => { const H = +S.fmt; if (cv.height !== H) cv.height = H; if (!slides.length) { ctx.clearRect(0,0,1080,H); boxes = []; return; } boxes = []; draw(ctx, slides[cur], cur, slides.length, 1080, H, S, plain, boxes, plain ? null : sel, guides);
+  raf = requestAnimationFrame(() => { const H = +S.fmt; if (cv.height !== H) cv.height = H; if (!slides.length) { ctx.clearRect(0,0,1080,H); boxes = []; return; } boxes = []; cmpNow = mainTab === 'klisza' && flCmp && filmOn(slides[cur].film); draw(ctx, slides[cur], cur, slides.length, 1080, H, S, plain, boxes, plain ? null : sel, guides); if (cmpNow) { cmpLine(ctx, 1080, H); cmpNow = false; }
     if (ghostOn && S.win && slides[cur]) { const q = photoRect(slides[cur]); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1080, q.y0); ctx.rect(0, q.y0 + q.hh, 1080, H - q.y0 - q.hh); ctx.clip(); ctx.globalAlpha = .35; ctx.drawImage(slides[cur].img, q.x, q.y, q.dw, q.dh); ctx.restore(); }
     if (S.safe && !plain && H > 1700) { const t0 = Math.round(H * .13), b0 = Math.round(H * .18); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, 1080, t0); ctx.fillRect(0, H - b0, 1080, b0); ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeRect(2, t0, 1076, H - t0 - b0); ctx.restore(); }
     else if (S.safe && !plain) { const cw = H * 3 / 4; if (cw < 1080 - 1) { const sx = (1080 - cw) / 2; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, sx, H); ctx.fillRect(1080 - sx, 0, sx, H); ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeRect(sx, 2, cw, H - 4); ctx.restore(); } } });
@@ -1820,6 +1835,201 @@ function fxSet(o){ const s = slides[cur]; if (!s) return; s.fx = Object.assign(f
 $('fxModes').addEventListener('click', e => { const b = e.target.closest('[data-fm]'); if (b) fxSet({m: b.dataset.fm}); });
 [['fxA','a'],['fxSat','sat'],['fxDim','dim']].forEach(([id,k]) => $(id).addEventListener('input', e => fxSet({[k]: +e.target.value})));
 $('fxAll').onclick = () => { const f = slides[cur]?.fx || null; slides.forEach(s => s.fx = f ? Object.assign({}, f) : null); fxSync(); render(); histSoon(); thumbsSoon(); };
+
+/* ---------- klisza: symulacja filmu, ziarna, halacji i odbitki (osobno dla każdego slajdu, WebGL) ---------- */
+const FL_STOCKS = [
+  ['brak','Brak', 0],
+  ['p160','Kodak Portra 160', 0, {sat:.88, con:.92, lift:[.03,.025,.02], gain:[1,.99,.95], sh:[-.01,.005,.015], hi:[.02,.01,-.01]}],
+  ['p400','Kodak Portra 400', 0, {sat:.94, con:.95, lift:[.035,.03,.02], gain:[1.02,1,.94], sh:[0,.005,.012], hi:[.03,.015,-.015]}],
+  ['p800','Kodak Portra 800', 0, {sat:1, con:1.02, lift:[.04,.03,.03], gain:[1.03,.99,.93], sh:[.012,-.005,.02], hi:[.04,.02,-.02]}],
+  ['f400h','Fuji Pro 400H', 0, {sat:.84, con:.9, lift:[.03,.045,.05], gain:[.97,1,1], sh:[-.02,.02,.02], hi:[0,.02,.012]}],
+  ['ektar','Kodak Ektar 100', 0, {sat:1.3, con:1.16, lift:[.01,.01,.02], gain:[1.03,1,.98], sh:[0,0,.02], hi:[.02,0,-.02]}],
+  ['gold','Kodak Gold 200', 0, {sat:1.12, con:1.05, lift:[.03,.025,0], gain:[1.05,1.01,.88], sh:[.01,0,-.01], hi:[.05,.03,-.04]}],
+  ['superia','Fuji Superia 400', 0, {sat:1.1, con:1.06, lift:[.02,.035,.03], gain:[.98,1.02,.97], sh:[-.02,.025,0], hi:[.02,0,.012]}],
+  ['agfa','Agfa Vista 400', 0, {sat:1.15, con:1.08, lift:[.03,.02,.02], gain:[1.05,.99,.95], sh:[0,-.01,.02], hi:[.04,.01,-.02]}],
+  ['tmax','Kodak T-MAX 100', 1, {bw:1, mix:[.3,.6,.1], con:1.08, lift:[.02,.02,.02], gain:[1,1,1]}],
+  ['trix','Kodak Tri-X 400', 1, {bw:1, mix:[.35,.55,.1], con:1.3, lift:[0,0,0], gain:[1,1,1]}]
+];
+const FLD = {stock:'brak', amt:.7, gt:'fine', gi:0, gs:.45, gso:.5, gc:.25, gf:.6, gfo:0, lh:.3, lm:.5, ls:.4, hi:0, hr:.5, ht:.5, hc:.35, pt:'neutral', pi:0, pr:0, pn:0};
+const FL_NEUTRAL = {amt:0, gi:0, gso:FLD.gso, gc:0, gf:0, gfo:0, lh:.5, lm:.5, ls:.5, hi:0, hr:FLD.hr, ht:FLD.ht, hc:FLD.hc, pi:0, pr:0, pn:0, gs:FLD.gs};
+const FLSEC = {
+  film:    {t:'Kolory kliszy', rows:[['stock','sel'], ['amt','Siła']]},
+  ziarno:  {t:'Ziarno', cnt:1, rows:[['gt','seg',[['coarse','Grube'],['smooth','Gładkie'],['fine','Drobne']]], ['gi','Intensywność'], ['gs','ISO / wielkość'], ['gso','Miękkość']]},
+  ziarno2: {t:'Ziarno', cnt:1, rows:[['gc','Kolor'], ['gf','Wtopienie'], ['gfo','Fokus']]},
+  tony:    {t:'Ziarno w tonach', rows:[['lh','Światła'], ['lm','Półcienie'], ['ls','Cienie']]},
+  halacja: {t:'Halacja', rows:[['hi','Intensywność'], ['hr','Promień'], ['ht','Próg'], ['hc','Odcień']]},
+  odbitka: {t:'Odbitka', rows:[['pt','seg',[['matte','Matowy'],['neutral','Neutralny'],['glossy','Błyszczący']]], ['pi','Papier'], ['pr','Miękkie światła'], ['pn','Ton papieru',-1,1]]}
+};
+const FL_HELP = {amt:'Jak mocno kolory zdjęcia przejmują charakter wybranej kliszy.', gi:'Jak mocno widać ziarno.', gs:'Wielkość ziarna: niskie ISO daje drobne, wysokie grube.', gso:'Ostre albo rozmyte krawędzie ziaren.',
+  gc:'Kolorowe ziarno zamiast szarego, jak na negatywie barwnym.', gf:'Jak bardzo ziarno wtapia się w obraz: mniej w czystej czerni i bieli, więcej w półtonach.', gfo:'Lekko zmiękcza samo zdjęcie pod ziarnem, jak optyka i odbitka z powiększalnika.',
+  lh:'Ile ziarna w jasnych partiach.', lm:'Ile ziarna w średnich tonach.', ls:'Ile ziarna w cieniach.', hi:'Czerwona poświata wokół jasnych świateł, jaką ma tylko klisza.', hr:'Jak daleko rozlewa się poświata.', ht:'Od jakiej jasności zaczyna się poświata. Wyżej znaczy tylko najjaśniejsze światła.', hc:'Odcień poświaty: od czerwieni do złota.',
+  pi:'Jak mocno działa papier: matowy spłaszcza czerń, błyszczący ją pogłębia i nasyca kolory.', pr:'Łagodniej przechodzące, nieprzepalone światła.', pn:'Chłodny albo ciepły odcień bieli papieru.'};
+const FL_REC0 = [
+  ['Portra, miękko', {stock:'p400', amt:.8, gt:'smooth', gi:.45, gs:.45, gso:.6, gc:.3, gf:.7, hi:.25, hr:.5, ht:.55, hc:.4, pt:'matte', pi:.5, pr:.5, pn:.2}],
+  ['Kodak Gold, lato', {stock:'gold', amt:.85, gt:'fine', gi:.5, gs:.5, gc:.35, gf:.6, hi:.35, hr:.6, ht:.5, hc:.55, pt:'neutral', pi:.5, pr:.4, pn:.35}],
+  ['Fuji, pastel', {stock:'f400h', amt:.85, gt:'smooth', gi:.4, gs:.4, gc:.2, pt:'matte', pi:.7, pr:.6, pn:-.2}],
+  ['Ektar, mocno', {stock:'ektar', amt:.8, gt:'fine', gi:.35, gs:.3, pt:'glossy', pi:.6, pr:.3}],
+  ['Tri-X, ulica', {stock:'trix', amt:1, gt:'coarse', gi:.7, gs:.65, gso:.4, gc:0, gf:.6, pt:'glossy', pi:.5, pr:.3}],
+  ['Kino z halacją', {stock:'p800', amt:.7, gt:'fine', gi:.5, gs:.55, gc:.3, hi:.7, hr:.7, ht:.45, hc:.3, pt:'neutral', pi:.4, pr:.6}]
+];
+const filmOn = f => !!f && (((f.stock || 'brak') !== 'brak' && f.amt > 0) || f.gi > 0 || f.gfo > 0 || f.hi > 0 || f.pi > 0 || f.pr > 0 || Math.abs(f.pn || 0) > .005);
+const flSecKeys = sec => FLSEC[sec].rows.map(r => r[0]);
+function flEff(f0){ const f = Object.assign({}, FLD, f0), h = f.hid || {};
+  Object.keys(FLSEC).forEach(sec => { const all = h['@' + sec]; flSecKeys(sec).forEach(k => { if ((all || h[k]) && k in FL_NEUTRAL) f[k] = FL_NEUTRAL[k]; if ((all || h[k]) && k === 'stock') f.amt = 0; }); });
+  return f; }
+const flSize = f => f.gt === 'coarse' ? .9 + f.gs * 2.9 : f.gt === 'smooth' ? .7 + f.gs * 2.2 : .5 + f.gs * 1.8;
+
+/* WebGL */
+let FG = null;
+const FL_VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+const FL_BRIGHT = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform float th;void main(){vec3 c=texture2D(t,v).rgb;float L=dot(c,vec3(.2126,.7152,.0722));float b=smoothstep(th,1.,L)*(.35+.65*L);gl_FragColor=vec4(b,b,b,1.);}';
+const FL_BLUR = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 d;void main(){vec4 s=texture2D(t,v)*.2270;s+=(texture2D(t,v+d*1.3846)+texture2D(t,v-d*1.3846))*.3162;s+=(texture2D(t,v+d*3.2308)+texture2D(t,v-d*3.2308))*.0703;gl_FragColor=s;}';
+const FL_FS = `precision highp float;varying vec2 v;
+uniform sampler2D uSrc,uHal;uniform vec2 uRes;uniform float uK,uSeed;
+uniform float uAmt,uSat,uCon,uBW;uniform vec3 uLift,uGain,uSh,uHi,uMix;
+uniform float uGI,uSize,uGSo,uGC,uGF,uFoc,uLS,uLM,uLH,uGT;
+uniform float uHI;uniform vec3 uHC;uniform float uHT;
+uniform float uPI,uPR,uPN;uniform vec4 uPap;
+const vec3 LW=vec3(.2126,.7152,.0722);
+float h12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1.,0.)),u.x),mix(h12(i+vec2(0.,1.)),h12(i+vec2(1.,1.)),u.x),u.y);}
+float gr(vec2 p){float sh=h12(floor(p))-.5;float so;
+ if(uGT<.5){so=((vn(p*.5)-.5)*.6+(vn(p)-.5)*.5+(vn(p*2.1+7.)-.5)*.3)*(.55+.9*vn(p*.15+3.));}
+ else if(uGT<1.5){so=(vn(p)-.5)*.8+(vn(p*.6+11.)-.5)*.55;}
+ else{so=(vn(p)-.5)*.85+(vn(p*1.9+5.)-.5)*.5;}
+ return mix(sh*1.15,so*1.55,uGSo)*3.;}
+void main(){vec2 px=1./uRes;vec3 c=texture2D(uSrc,v).rgb;
+ if(uFoc>0.){float r=uFoc*3.*uK;vec3 acc=c;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 o=vec2(cos(a),sin(a))*px*r;acc+=texture2D(uSrc,v+o).rgb+texture2D(uSrc,v+o*.5+vec2(o.y,-o.x)*.3).rgb;}c=acc/17.;}
+ vec3 base=c;
+ if(uAmt>0.){vec3 s=c;float L=dot(s,LW);
+  if(uBW>.5){s=vec3(dot(s,uMix));}else{s=mix(vec3(L),s,uSat);}
+  if(uCon>=1.){s=mix(s,s*s*(3.-2.*s),min(1.,(uCon-1.)*2.6));}else{s=.5+(s-.5)*uCon;}
+  s=uLift+s*(uGain-uLift);float L2=clamp(dot(s,LW),0.,1.);s+=uSh*(1.-L2)*(1.-L2)+uHi*L2*L2;
+  c=mix(c,clamp(s,0.,1.),uAmt);}
+ if(uHI>0.){float hb=texture2D(uHal,v).r;float core=smoothstep(uHT,1.,dot(base,LW));float hh=max(0.,hb*1.8-core*.55);c=1.-(1.-c)*(1.-clamp(uHC*hh*uHI*1.5,0.,1.));}
+ if(uGI>0.){vec2 q=gl_FragCoord.xy/uK/uSize+uSeed*vec2(37.13,17.71);float gL=gr(q);vec3 g=vec3(gL);
+  if(uGC>0.){g=mix(g,vec3(gr(q+vec2(13.7,71.1)),gr(q+vec2(91.3,23.9)),gr(q+vec2(47.9,5.3))),uGC);}
+  float L=dot(c,LW);float ws=1.-smoothstep(0.,.42,L),wh=smoothstep(.58,1.,L),wm=max(0.,1.-ws-wh);
+  float a=uGI*.085*(uLS*ws+uLM*wm+uLH*wh)*2.;
+  vec3 add=c+g*a;vec3 den=c+g*a*3.4*sqrt(max(c*(1.-c),0.));
+  c=mix(add,den,uGF);}
+ if(uPI>0.){vec3 p=uPap.x+c*(uPap.w-uPap.x);p=clamp(.5+(p-.5)*uPap.y,0.,1.);float L=dot(p,LW);p=mix(vec3(L),p,uPap.z);c=mix(c,p,uPI);}
+ if(uPR>0.){float L=max(.0001,dot(c,LW));float y=L-uPR*.3*L*L*L*L;c*=y/L;}
+ if(abs(uPN)>.001){float L=clamp(dot(c,LW),0.,1.);vec3 t=uPN>0.?vec3(1.,.955,.86):vec3(.9,.965,1.);c*=mix(vec3(1.),t,abs(uPN)*(.3+.7*L));}
+ gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
+function flGL(){
+  if (FG && FG.gl.isContextLost()) FG = null;
+  if (FG !== null) return FG;
+  try {
+    const cv = document.createElement('canvas'), gl = cv.getContext('webgl', {preserveDrawingBuffer: true, premultipliedAlpha: false, antialias: false, alpha: false});
+    if (!gl) return FG = false;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, FL_VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return {p, u}; };
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); return t; };
+    const fbo = () => { const t = tex(), f = gl.createFramebuffer(); return {t, f, w: 0, h: 0}; };
+    FG = {cv, gl, fin: prog(FL_FS), bri: prog(FL_BRIGHT), blu: prog(FL_BLUR), src: tex(), A: fbo(), B: fbo()};
+  } catch (e) { FG = false; }
+  return FG;
+}
+function flFbo(G, o, w, h){ const gl = G.gl; if (o.w === w && o.h === h) return; gl.bindTexture(gl.TEXTURE_2D, o.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.t, 0); o.w = w; o.h = h; }
+function flRun(G, base, W, H, f, seed){
+  const gl = G.gl; if (G.cv.width !== W || G.cv.height !== H) { G.cv.width = W; G.cv.height = H; }
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, base);
+  const quad = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (f.hi > 0) {
+    const w = Math.max(8, Math.round(W / 4)), h = Math.max(8, Math.round(H / 4)); flFbo(G, G.A, w, h); flFbo(G, G.B, w, h);
+    gl.viewport(0, 0, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, G.A.f); gl.useProgram(G.bri.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.src); gl.uniform1i(G.bri.u.t, 0); gl.uniform1f(G.bri.u.th, .4 + f.ht * .5); quad();
+    gl.useProgram(G.blu.p); gl.uniform1i(G.blu.u.t, 0); const st = (.8 + f.hr * 3.6) * (W / 1080);
+    for (let it = 0; it < 3; it++) { const sc = st * (1 + it * .9);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, G.B.f); gl.bindTexture(gl.TEXTURE_2D, G.A.t); gl.uniform2f(G.blu.u.d, sc / w, 0); quad();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, G.A.f); gl.bindTexture(gl.TEXTURE_2D, G.B.t); gl.uniform2f(G.blu.u.d, 0, sc / h); quad(); }
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+  const P = G.fin, u = P.u; gl.useProgram(P.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.src); gl.uniform1i(u.uSrc, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.A.t); gl.uniform1i(u.uHal, 1); gl.activeTexture(gl.TEXTURE0);
+  const st = FL_STOCKS.find(x => x[0] === f.stock), sp = st && st[3] ? st[3] : null;
+  gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uK, W / 1080); gl.uniform1f(u.uSeed, seed % 997);
+  gl.uniform1f(u.uAmt, sp ? f.amt : 0); gl.uniform1f(u.uSat, sp?.sat ?? 1); gl.uniform1f(u.uCon, sp?.con ?? 1); gl.uniform1f(u.uBW, sp?.bw ? 1 : 0);
+  gl.uniform3fv(u.uLift, sp?.lift || [0,0,0]); gl.uniform3fv(u.uGain, sp?.gain || [1,1,1]); gl.uniform3fv(u.uSh, sp?.sh || [0,0,0]); gl.uniform3fv(u.uHi, sp?.hi || [0,0,0]); gl.uniform3fv(u.uMix, sp?.mix || [.3,.59,.11]);
+  gl.uniform1f(u.uGI, f.gi); gl.uniform1f(u.uSize, flSize(f)); gl.uniform1f(u.uGSo, f.gso); gl.uniform1f(u.uGC, sp?.bw ? 0 : f.gc); gl.uniform1f(u.uGF, f.gf); gl.uniform1f(u.uFoc, f.gfo);
+  gl.uniform1f(u.uLS, f.ls); gl.uniform1f(u.uLM, f.lm); gl.uniform1f(u.uLH, f.lh); gl.uniform1f(u.uGT, f.gt === 'coarse' ? 0 : f.gt === 'smooth' ? 1 : 2);
+  const hcA = [1, .16, .05], hcB = [1, .46, .12], hcC = [1, .72, .28], tq = f.hc, hc = tq < .5 ? hcA.map((x, i) => x + (hcB[i] - x) * tq * 2) : hcB.map((x, i) => x + (hcC[i] - x) * (tq - .5) * 2);
+  gl.uniform1f(u.uHI, f.hi); gl.uniform3fv(u.uHC, hc); gl.uniform1f(u.uHT, .4 + f.ht * .5);
+  const pap = f.pt === 'matte' ? [.07, .9, .9, .95] : f.pt === 'glossy' ? [.0, 1.14, 1.1, 1] : [.03, 1.02, 1, .985];
+  gl.uniform1f(u.uPI, f.pi); gl.uniform1f(u.uPR, f.pr); gl.uniform1f(u.uPN, f.pn); gl.uniform4fv(u.uPap, pap);
+  quad();
+}
+function flBase(s, W, H){ if (typeof fxOn === 'function' && fxOn(s.fx)) return fxPhoto(s, W, H); s._flb = s._flb || {}; const ck = W + 'x' + H; const b = s._flb[ck] || (s._flb[ck] = mkCv(W, H)); rawPhoto0(b.getContext('2d'), s, W, H); return b; }
+function filmPhoto(s, W, H){
+  const f = flEff(s.film), fr = s.vid ? Math.round(s.img.currentTime * 24) : 0;
+  const key = [s.url, fr, W, H, s.zoom, s.ox, s.oy, JSON.stringify(s.fx || 0), JSON.stringify(f)].join('|'); s._fl = s._fl || {}; const ck = W + 'x' + H;
+  if (s._fl[ck] && s._fl[ck].key === key) return s._fl[ck].cv;
+  const base = flBase(s, W, H), G = flGL(); if (!G) return base;
+  try { flRun(G, base, W, H, f, s.vid ? fr + 1 : 7); } catch (e) { return base; }
+  const out = s._fl[ck]?.cv || mkCv(W, H); const oc = out.getContext('2d'); oc.drawImage(G.cv, 0, 0, W, H); s._fl[ck] = {key, cv: out}; return out;
+}
+let flCmp = false, flCmpX = .5, cmpNow = false;
+
+/* panel */
+const FL_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const FL_EYEX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M4 20 20 4"/></svg>';
+const FL_RST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>';
+function flRow(sec, r){
+  const [k, n, a, b] = r;
+  if (n === 'sel') return `<select id="flStock" aria-label="Klisza"><option value="brak">Brak</option><optgroup label="Kolorowe">${FL_STOCKS.filter(x => x[0] !== 'brak' && !x[2]).map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</optgroup><optgroup label="Czarno-białe">${FL_STOCKS.filter(x => x[2]).map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</optgroup></select>`;
+  if (n === 'seg') return `<div class="seg flseg" data-flseg="${k}">${a.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
+  return `<div class="sl fl"><span>${n}</span><input type="range" data-fl="${k}" min="${a ?? 0}" max="${b ?? 1}" step=".01" aria-label="${n}"><button class="flv" data-flr="${k}" aria-label="Przywróć: ${n}"></button><button class="fle" data-fle="${k}" aria-label="Pokaż lub ukryj: ${n}"></button><button class="flq" data-flq="${k}" aria-label="Co robi: ${n}">?</button></div>`;
+}
+Object.keys(FLSEC).forEach(sec => { const S0 = FLSEC[sec];
+  $('fl_' + sec).innerHTML = `<div class="flh"><b>${S0.t}</b><i data-flcnt="${S0.cnt ? 1 : ''}"></i><button class="flc" data-flcmp>przed / po</button><button class="fle" data-fle="@${sec}" aria-label="Pokaż lub ukryj sekcję"></button><button class="flrs" data-flrs="${sec}" aria-label="Przywróć sekcję">${FL_RST}</button></div>` + S0.rows.map(r => flRow(sec, r)).join('') + (sec === 'film' ? '<div class="tbtns"><button class="chip" data-flall>Na wszystkie slajdy</button></div>' : ''); });
+$('fl_przepisy').innerHTML = '<div class="flh"><b>Przepisy</b><i></i><button class="flc" data-flcmp>przed / po</button></div><div class="flrec" id="flRec"></div><div class="tbtns"><button class="chip" id="flSave">+ Zapisz jako przepis</button><button class="chip" data-flall>Na wszystkie slajdy</button></div>';
+let flMine = []; try { flMine = JSON.parse(localStorage.getItem('retroNapisyPrzepisy') || '[]') || []; } catch (e) {}
+const flSaveMine = () => { try { localStorage.setItem('retroNapisyPrzepisy', JSON.stringify(flMine)); } catch (e) {} };
+function flRecRender(){ $('flRec').innerHTML = FL_REC0.map(([n], i) => `<button class="chip" data-flrec="b${i}">${esc(n)}</button>`).join('') + flMine.map(m => `<button class="chip mine" data-flrec="m${m.id}">${esc(m.n)}<span data-flrecx="${m.id}" aria-label="Usuń przepis">×</span></button>`).join(''); }
+flRecRender();
+const flCur = () => Object.assign({}, FLD, slides[cur]?.film || {}, {hid: Object.assign({}, slides[cur]?.film?.hid || {})});
+const flPct = (k, v) => k === 'pn' ? (v > 0 ? '+' : '') + Math.round(v * 100) : String(Math.round(v * 100));
+function flSync(){ const f = flCur(), has = !!slides[cur], h = f.hid || {};
+  const pane = document.querySelector('.pane[data-p="klisza"]'); if (!pane) return;
+  pane.querySelectorAll('[data-fl]').forEach(el => { const k = el.dataset.fl; el.value = f[k]; el.disabled = !has; });
+  pane.querySelectorAll('[data-flr]').forEach(el => { const k = el.dataset.flr; el.textContent = flPct(k, f[k]); el.classList.toggle('ch', Math.abs(f[k] - FLD[k]) > .005); });
+  pane.querySelectorAll('[data-fle]').forEach(el => { const k = el.dataset.fle, off = !!h[k]; el.innerHTML = off ? FL_EYEX : FL_EYE; el.classList.toggle('off', off); el.disabled = !has; });
+  pane.querySelectorAll('[data-flseg]').forEach(g => g.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === f[g.dataset.flseg]); b.disabled = !has; }));
+  pane.querySelectorAll('[data-flcmp]').forEach(b => b.classList.toggle('on', flCmp));
+  const sel = $('flStock'); if (sel) { sel.value = f.stock || 'brak'; sel.disabled = !has; }
+  const n = has && f.gi > 0 ? Math.round(1080 * (+fmtOf(slides[cur])) / Math.pow(flSize(f), 2) * (.55 + .45 * f.gi) * (1 + .6 * f.gc)) : 0;
+  pane.querySelectorAll('[data-flcnt="1"]').forEach(el => el.textContent = n ? n.toLocaleString('pl-PL') + ' ziaren' : '');
+}
+function flSet(o){ const s = slides[cur]; if (!s) return; const f = Object.assign(flCur(), o); s.film = filmOn(f) || Object.keys(f.hid || {}).length || f.stock !== 'brak' ? f : null; flSync(); render(); histSoon(); thumbsSoon(); }
+const flPane = document.querySelector('.pane[data-p="klisza"]');
+flPane.addEventListener('input', e => { const k = e.target.dataset.fl; if (!k) return; flSet({[k]: +e.target.value}); });
+flPane.addEventListener('change', e => { if (e.target.id === 'flStock') { const f = flCur(), v = e.target.value; flSet({stock: v, amt: v !== 'brak' && !(f.amt > 0) ? .7 : f.amt}); } });
+let flTipT = 0;
+function flTip(t, el){ let d = $('flTip'); if (!d) { d = document.createElement('div'); d.id = 'flTip'; document.body.appendChild(d); }
+  d.textContent = t; const p = $('panel').getBoundingClientRect(); d.style.bottom = (innerHeight - p.top + 8) + 'px'; d.classList.add('on'); clearTimeout(flTipT); flTipT = setTimeout(() => d.classList.remove('on'), 3200); }
+flPane.addEventListener('click', e => {
+  const q = e.target.closest('[data-flq]'); if (q) { flTip(FL_HELP[q.dataset.flq] || '', q); return; }
+  const r = e.target.closest('[data-flr]'); if (r) { flSet({[r.dataset.flr]: FLD[r.dataset.flr]}); return; }
+  const ey = e.target.closest('[data-fle]'); if (ey) { const f = flCur(), k = ey.dataset.fle; f.hid[k] = !f.hid[k]; if (!f.hid[k]) delete f.hid[k]; flSet({hid: f.hid}); return; }
+  const rs = e.target.closest('[data-flrs]'); if (rs) { const sec = rs.dataset.flrs, o = {}, f = flCur(); flSecKeys(sec).forEach(k => { o[k] = FLD[k]; delete f.hid[k]; }); delete f.hid['@' + sec]; o.hid = f.hid; flSet(o); return; }
+  const sg = e.target.closest('[data-flseg] button'); if (sg) { const k = sg.parentNode.dataset.flseg, f = flCur(), o = {[k]: sg.dataset.v}; if (k === 'gt' && !(f.gi > 0)) o.gi = .5; if (k === 'pt' && !(f.pi > 0)) o.pi = .6; flSet(o); return; }
+  if (e.target.closest('[data-flcmp]')) { flCmp = !flCmp; flSync(); render(); return; }
+  if (e.target.closest('[data-flall]')) { const f = slides[cur]?.film || null; slides.forEach(s => s.film = f ? JSON.parse(JSON.stringify(f)) : null); flSync(); render(); histSoon(); thumbsSoon(); const b = e.target.closest('[data-flall]'); b.textContent = 'Ustawione ✓'; setTimeout(() => b.textContent = 'Na wszystkie slajdy', 1200); return; }
+  const rx = e.target.closest('[data-flrecx]'); if (rx) { e.stopPropagation(); const m = flMine.find(x => x.id === rx.dataset.flrecx); if (m && confirm(`Usunąć przepis „${m.n}”?`)) { flMine = flMine.filter(x => x !== m); flSaveMine(); flRecRender(); } return; }
+  const rc = e.target.closest('[data-flrec]'); if (rc) { const id = rc.dataset.flrec, src = id[0] === 'b' ? FL_REC0[+id.slice(1)][1] : (flMine.find(x => x.id === id.slice(1)) || {}).f; if (!src || !slides[cur]) return; slides[cur].film = Object.assign({}, FLD, JSON.parse(JSON.stringify(src)), {hid: {}}); flSync(); render(); histSoon(); thumbsSoon(); return; }
+  if (e.target.closest('#flSave')) { const f = slides[cur]?.film; if (!f) { flTip('Najpierw ustaw kliszę, ziarno albo odbitkę.'); return; } const n = (prompt('Nazwa przepisu', 'Mój przepis') || '').trim(); if (!n) return; const o = JSON.parse(JSON.stringify(f)); delete o.hid; flMine.push({id: Date.now().toString(36), n, f: o}); flSaveMine(); flRecRender(); }
+});
+/* przed / po: linia na podglądzie, przesuwana palcem */
+function cmpLine(c, W, H){ const x = W * flCmpX; c.save(); c.fillStyle = 'rgba(255,255,255,.95)'; c.fillRect(x - 1.5, 0, 3, H); c.beginPath(); c.arc(x, H * .62, 26, 0, 6.2832); c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 10; c.fill(); c.shadowBlur = 0; c.fillStyle = '#222'; c.fillRect(x - 7, H * .62 - 9, 4, 18); c.fillRect(x + 3, H * .62 - 9, 4, 18); c.restore(); }
+let flDrag = null;
+const flX = e => { const r = cv.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+$('stage').addEventListener('pointerdown', e => { if (!(mainTab === 'klisza' && flCmp && slides[cur]?.film)) return; e.stopImmediatePropagation(); e.preventDefault(); flDrag = e.pointerId; try { $('stage').setPointerCapture(e.pointerId); } catch (er) {} flCmpX = flX(e); render(); }, true);
+$('stage').addEventListener('pointermove', e => { if (flDrag !== e.pointerId) return; e.stopImmediatePropagation(); flCmpX = flX(e); render(); }, true);
+const flUp = e => { if (flDrag !== e.pointerId) return; e.stopImmediatePropagation(); flDrag = null; };
+$('stage').addEventListener('pointerup', flUp, true); $('stage').addEventListener('pointercancel', flUp, true);
+flSync();
 
 /* ---------- edycja stylów ---------- */
 let editing = null;
